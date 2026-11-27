@@ -41,6 +41,7 @@ To check the rules after changing the script: `python3 scripts/test_build_class_
 - **Grade:** recorded by the app on each session and class since the Nov 27, 2026 exports ("Grade 10" → 10). Older exports fall back to reading it from class names ("Class 9, …", "SEE …" → 10).
 - **Linking:** each session links to its class by `class_id` (all sessions have one since Nov 27, 2026); older exports match on teacher, school, subject and date.
 - **Export formats:** the script accepts both the old and the Nov 27, 2026 column names. Newer exports give times already in Nepal time (no zone); older ones gave UTC. `students_joined` counts students only (the old `attendee_count` seemed to include the teacher), so "no student log-ins" rose from 189 to 283 with the new exports.
+- **Deleted classes:** a session whose `class_id` is missing from the classes export belongs to a class deleted in the app, so it is not counted (the refresh lists each one).
 - **Teacher names:** names from the payment tables first, then the app's `teacher_name`.
 - **This week on Home:** the latest complete Friday–Thursday week; a week still under way is noted as in progress.
 

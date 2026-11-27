@@ -260,6 +260,12 @@ def build(inp):
         seen.add(sid)
         if is_test_account(s["teacher_email"], cfg):
             continue
+        cid = (s.get("class_id") or "").strip()
+        if cid and class_by_id and cid not in class_by_id:
+            # the class was deleted in the app after the sessions export was taken
+            warnings.append(f"Session {sid} skipped: its class {cid} ({(s.get('class_name') or '').strip()}, "
+                            f"{s['started_at'].strip()[:16]}) is not in the classes export (deleted)")
+            continue
         start = nepal_time(s["started_at"], off)
         d = start.date()
         kind = classify(to_int(s["duration_minutes"]), to_int(s["attendee_count"]), cfg)
