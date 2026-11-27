@@ -14,11 +14,11 @@ The stakeholder dashboard SHALL be served as `index.html` at the repository root
 - **THEN** the new stakeholder dashboard loads, starting on the Home section
 
 ### Requirement: Primary sections
-The dashboard SHALL offer exactly these primary sections in its main navigation, in this order: Home, Monthly Payment to Teachers, Sales, Marketing Reports, Weekly Meeting Minutes, Abhyas Reach, Product Roadmap. It SHALL also offer an Archive entry.
+The dashboard SHALL offer exactly these primary sections in its main navigation, in this order: Home, Monthly Payment to Teachers, Sales, Weekly Meeting Minutes, Abhyas Reach, Product Roadmap. It SHALL also offer an Archive entry. Marketing and the Implementation Issues Log are archived (decided Nov 27, 2026).
 
 #### Scenario: Navigation shows the primary sections
 - **WHEN** a reader looks at the main navigation
-- **THEN** it lists the seven primary sections in the order above, followed by Archive, and no other sections
+- **THEN** it lists the six primary sections in the order above, followed by Archive, and no other sections
 
 #### Scenario: Switching sections
 - **WHEN** a reader selects a primary section

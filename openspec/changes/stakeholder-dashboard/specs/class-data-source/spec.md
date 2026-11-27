@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines where the dashboard's class data comes from, how raw Abhyas app exports are cleaned and classified into live classes, and how the result is refreshed and reconciled with manually logged counts.
+Defines where the dashboard's class data comes from, how raw Abhyas app exports are cleaned and classified into classes held, and how the result is refreshed and reconciled with manually logged counts.
 
 ## ADDED Requirements
 
@@ -18,11 +18,15 @@ The class data SHALL be built from three Abhyas app exports: a sessions export (
 - **THEN** the refresh fails with a message naming the missing file, and the published dashboard data is left unchanged
 
 ### Requirement: Maintained lookups
-The class data SHALL use maintained lookup files: a schools list (school name, municipality, role as streamer or receiver, onboarding date), a teachers list (email, display name), and a holiday calendar (date, holiday name).
+The class data SHALL use maintained lookup files: a schools list (school name, municipality, role as streamer or receiver, whether it has an Abhyas app account, account creation date as the onboarding date), a teachers list (email, display name), and a holiday calendar (date, holiday name).
 
 #### Scenario: School missing from the schools list
 - **WHEN** a session's school is not in the schools list
 - **THEN** the session is still counted, its municipality shows as "Unknown", and the refresh reports the unmatched school name
+
+#### Scenario: App account check
+- **WHEN** the app's schools export is present and a school's account flag in the schools list disagrees with it, or the export lists a school missing from the schools list
+- **THEN** the export decides whether the school counts as onboarded, and the refresh reports the disagreement
 
 ### Requirement: Nepal time
 All session dates and times SHALL be converted to Nepal time (UTC+5:45) before assigning days, weeks, day types or class mode.
@@ -31,24 +35,24 @@ All session dates and times SHALL be converted to Nepal time (UTC+5:45) before a
 - **WHEN** a session starts at 2026-11-05 19:00 UTC
 - **THEN** it is treated as starting at 00:45 on Friday Nov 6, 2026 Nepal time
 
-### Requirement: Live class rule
-A session SHALL count as a live class when it lasted at least 20 minutes and had at least one attendee. Sessions under 5 minutes SHALL be excluded entirely. The 20-minute and 5-minute thresholds SHALL be set in a single configurable place.
+### Requirement: Class held rule
+A session SHALL count as a class held when it has finished and lasted at least 5 minutes, whether or not any student logged in. Sessions under 5 minutes and unfinished sessions (no duration) SHALL be excluded. The minimum duration and any minimum number of log-ins SHALL be set in a single configurable place.
 
 #### Scenario: Normal class
 - **WHEN** a session lasted 45 minutes with 12 attendees
-- **THEN** it counts as a live class
+- **THEN** it counts as a class held
 
-#### Scenario: Short session
-- **WHEN** a session lasted 12 minutes with 3 attendees
-- **THEN** it is not a live class and counts as a short session
+#### Scenario: Smartboard class with no log-ins
+- **WHEN** a session lasted 40 minutes at 11:00 on a school day with zero attendees logged in
+- **THEN** it counts as a class held and is also counted under "no student log-ins"
 
 #### Scenario: Very short session
 - **WHEN** a session lasted 3 minutes
 - **THEN** it is excluded and appears in no KPI
 
-#### Scenario: No attendees
-- **WHEN** a session lasted 50 minutes with zero attendees
-- **THEN** it is not a live class and counts as "recorded, no live attendees"
+#### Scenario: Session still running
+- **WHEN** a session has a start time but no end time or duration
+- **THEN** it is excluded until a later export shows it finished
 
 ### Requirement: Test and unattributed sessions
 Sessions by test accounts SHALL be excluded from every KPI. Test accounts SHALL be listed in one configurable place, and addresses at disposable test domains such as `yopmail.com` SHALL be treated as test accounts. Sessions with no school SHALL be counted under "Unknown school".
@@ -58,14 +62,14 @@ Sessions by test accounts SHALL be excluded from every KPI. Test accounts SHALL 
 - **THEN** the session is excluded from all KPIs
 
 ### Requirement: Inferred class mode
-Until the app records class mode, a live class SHALL be classified as "smartboard in class" when it starts between 10:00 and 16:00 Nepal time on a school day (Sunday to Friday, not a public holiday), and as "from home" otherwise. The window and school days SHALL be configurable. A recorded class mode SHALL take precedence over the inferred one.
+Until the app records class mode, a class held SHALL be classified as "smartboard in class" when it starts between 10:00 and 16:00 Nepal time on a school day (Sunday to Friday, not a public holiday), and as "from home" otherwise. The window and school days SHALL be configurable. A recorded class mode SHALL take precedence over the inferred one.
 
 #### Scenario: School-hours class
-- **WHEN** a live class starts at 11:15 on a Monday that is not a holiday
+- **WHEN** a class held starts at 11:15 on a Monday that is not a holiday
 - **THEN** its class mode is "smartboard in class (estimated)"
 
 #### Scenario: Evening class
-- **WHEN** a live class starts at 18:30 on a Wednesday
+- **WHEN** a class held starts at 18:30 on a Wednesday
 - **THEN** its class mode is "from home (estimated)"
 
 #### Scenario: Recorded mode present
@@ -113,8 +117,8 @@ Refreshing the class data from new exports SHALL be a single documented step tha
 - **THEN** the dashboard data is byte-for-byte identical after both runs
 
 ### Requirement: Reconciliation report
-Each refresh SHALL report, for every week with a manually logged class count, the manual count beside the app-based live class count and the difference.
+Each refresh SHALL report, for every week with a manually logged class count, the manual count beside the app-based class held count and the difference.
 
 #### Scenario: Week with a gap
-- **WHEN** the manual log has 81 classes for Oct 30 – Nov 5, 2026 and the app data has 58 live classes
-- **THEN** the report lists that week with 81, 58, and a difference of 23
+- **WHEN** the manual log has 81 classes for Oct 30 – Nov 5, 2026 and the app data has 59 classes held
+- **THEN** the report lists that week with 81, 59, and a difference of 22

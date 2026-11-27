@@ -1,13 +1,13 @@
 ---
 name: abhyas-weekly-update
-description: Run the weekly Abhyas status refresh on the stakeholder dashboard (index.html in this repo) — refresh class KPIs from the Abhyas app exports (scripts/build_class_data.py), meeting minutes, sales pipeline movement, new receiver/streamer schools and teachers (lookup files), Abhyas product roadmap (pulled from ~/bottle/bottle-roadmap/index.html), marketing report, and teacher monthly payments. Use this whenever the user asks to "do the weekly update," "update the roadmap/dashboard for this week," "log this week's classes," "update teacher payments," "update meeting minutes," or gives any recurring Thursday-standup-style status to log.
+description: Run the weekly Abhyas status refresh on the stakeholder dashboard (index.html in this repo) — refresh class KPIs from the Abhyas app exports (scripts/build_class_data.py), meeting minutes, sales pipeline movement, new receiver/streamer schools and teachers (lookup files), Abhyas product roadmap (pulled from ~/bottle/bottle-roadmap/index.html), and teacher monthly payments. Use this whenever the user asks to "do the weekly update," "update the roadmap/dashboard for this week," "log this week's classes," "update teacher payments," "update meeting minutes," or gives any recurring Thursday-standup-style status to log.
 ---
 
 # Abhyas Weekly Update
 
 The dashboard is a static site in this repo:
 
-- `index.html`: the stakeholder dashboard. Sections are `<div class="page" id="page-...">` blocks: `page-home`, `page-incentive-payment`, `page-sales`, `page-marketing`, `page-meetings`, `page-reach`, `page-product`, `page-archive`.
+- `index.html`: the stakeholder dashboard. Sections are `<div class="page" id="page-...">` blocks: `page-home`, `page-incentive-payment`, `page-sales`, `page-meetings`, `page-reach`, `page-product`, `page-archive`.
 - `class-data.js`: generated class KPIs that the Home section renders. **Never edit by hand.** It is rebuilt by `scripts/build_class_data.py` from the files in `data/` (see `data/README.md`).
 - `index-old.html`: the previous dashboard, **frozen**. Never edit it. The Archive section links into it.
 
@@ -25,8 +25,8 @@ Ask **one item at a time, in order**: send a single item, wait for the reply, th
 2. **Manual class count**: did the team log a class count by hand for this week (for the manual vs app comparison)? Get the period and the number.
 3. **Meeting minutes**: this week's Thursday-meeting date and the list of discussion and decision points (each gets its own numbered line with an emoji, matching the existing style). Include any new implementation issues or blockers here: the old Issues page is archived.
 4. **Sales**: any update this week (new prospect, meeting, stage change, contract signed, letter sent)? If nothing moved, say so.
-5. **New schools, municipalities or teachers**: name exactly as in the app, municipality, role (streamer / receiver / local), status, onboarding date, and for a teacher their display name.
-6. **Marketing**: anything for this month's marketing report (events, social media, press, next month)?
+5. **New schools, municipalities or teachers**: name exactly as in the app, municipality, role (streamer / receiver / local), status, the date the school's Abhyas account was created (a school counts as onboarded once it has an app account: set `account_in_app` to yes), and for a teacher their display name. A newly signed municipality also needs its `map_id` (`District|Name`) in `municipalities.csv` so it shows on the reach map.
+6. **Marketing**: archived on Nov 27, 2026. Do not ask; skip.
 7. **Teacher monthly payment**: eligible/payable classes this month per teacher (classes that pass the Payable Class Criteria, not raw conducted classes), and which month this covers if it is not the one already shown.
 8. **Product roadmap refresh**: ask whether to pull the latest Abhyas data from `~/bottle/bottle-roadmap/index.html` this run (Step 6). Ask **every run**. A "yes" only authorizes pulling and diffing; Step 6 still needs its own go-ahead before anything is written.
 
@@ -38,7 +38,7 @@ Do not start editing until all eight items have a real answer or an explicit "no
 2. Add any new teacher to `data/private/teachers.csv`, any new school to `data/schools.csv`, any new signed municipality to `data/municipalities.csv` (from Step 1.5). The school name must match the app export exactly.
 3. If Step 1.2 gave a manual count, append a row to `data/manual-weekly.csv`.
 4. Run `python3 scripts/build_class_data.py`. If it fails, report the error and stop: the script leaves `class-data.js` unchanged on failure.
-5. Report what it printed: total live classes, the reconciliation table, and any `WARNING: School not in data/schools.csv` lines (fix those in `schools.csv` and re-run).
+5. Report what it printed: total classes held (and how many had no student log-ins), the reconciliation table, and any `WARNING: School not in data/schools.csv` lines (fix those in `schools.csv` and re-run).
 6. If the rules file or script changed, run `python3 scripts/test_build_class_data.py`.
 
 Do not type class numbers into `index.html`. Home reads everything from `class-data.js`.
@@ -55,9 +55,9 @@ Insert a new dated block right after the `info-box info-blue` "Standing cadence�
 - Update the "status as of" date in the `freshness` line.
 - Leave the page untouched if there is no sales update.
 
-## Step 5 — `page-marketing`
+## Step 5 — Marketing (archived)
 
-Fill the "Monthly marketing report" slots (`.slot`) with what the user gave in Step 1.6, keeping the four headings. Leave them as they are if there is no update.
+Skip. Marketing was archived on Nov 27, 2026 and lives only in `index-old.html`, which this skill never edits.
 
 ## Step 6 — Product roadmap from bottle-roadmap → `page-product`
 
@@ -84,7 +84,7 @@ Source: `~/bottle/bottle-roadmap/index.html`, a **sibling repo, read-only**. Nev
 - Re-read every page you touched. Make sure every `<tr>`, `<td>` and `<div>` you added is balanced and nothing leaked into a `<script>` block.
 - Open `index.html` in a browser (or headless Chrome) and check that Home renders numbers and the touched sections display.
 - Check that no teacher email appears in `index.html` or `class-data.js` (`grep -c @ class-data.js` must be 0).
-- Give the user a full summary of every change this run: class refresh (totals and the reconciliation table), and each section touched (`page-meetings`, `page-sales`, `page-marketing`, `page-product`, `page-incentive-payment`, lookup files). If the product refresh was declined or its diff not approved, say so explicitly. Get their explicit confirmation before doing anything else.
+- Give the user a full summary of every change this run: class refresh (totals and the reconciliation table), and each section touched (`page-meetings`, `page-sales`, `page-product`, `page-incentive-payment`, lookup files). If the product refresh was declined or its diff not approved, say so explicitly. Get their explicit confirmation before doing anything else.
 
 ## Step 9 — Commit only after that confirmation
 
@@ -100,7 +100,6 @@ Source: `~/bottle/bottle-roadmap/index.html`, a **sibling repo, read-only**. Nev
 | `page-home` | Rendered from `class-data.js`. Do not edit by hand |
 | `page-incentive-payment` | Teacher monthly payment tabs |
 | `page-sales` | KPI cards, pipeline board, activity log, targets and pricing |
-| `page-marketing` | YouTube, podcast, monthly report slots |
 | `page-meetings` | Weekly meeting minutes (newest first) |
 | `page-reach` | Map and school table. Update only when a school's map data changes |
 | `page-product` | Done / Now / Next / Later roadmap, risks, timeline |

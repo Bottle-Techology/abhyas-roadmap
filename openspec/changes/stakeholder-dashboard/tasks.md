@@ -13,14 +13,14 @@
 - [x] 2.4 Create `data/schools.csv` (name, municipality, role, onboarded_on) for every school in the exports and the dashboard, and verify every non-blank export school name matches a row exactly
 - [x] 2.5 Create `data/holidays.csv` with FY 2083–84 public holidays (Dashain, Tihar and others), and verify the Dashain dates from Oct 2026 are present
 - [x] 2.6 Create `data/manual-weekly.csv` from the weekly counts logged in `index-old.html` and git history, and verify Oct 30 – Nov 5, 2026 shows 81
-- [x] 2.7 Create `data/config.json` with the live-class thresholds (20 and 5 minutes), the school-hours window (10:00–16:00), school days (Sunday–Friday) and test accounts (`yopmail.com`), and verify it parses as JSON
+- [x] 2.7 Create `data/config.json` with the class thresholds (originally 20 and 5 minutes; revised Nov 27 to 5 minutes, no minimum log-ins), the school-hours window (10:00–16:00), school days (Sunday–Friday) and test accounts (`yopmail.com`), and verify it parses as JSON
 - [x] 2.8 Write `data/README.md` covering where each file comes from, which files are private, and the refresh command, and verify a reader can follow it to run a refresh
 
 ## 3. Refresh script
 
 - [x] 3.1 Write `scripts/build_class_data.py` (standard library only) that loads and validates the inputs, failing without writing output when a file or required column is missing. Verify by removing `sessions.csv` and confirming the error names it and `class-data.js` is unchanged
 - [x] 3.2 Implement Nepal-time conversion, the Friday–Thursday week, and day type (holiday, then Saturday, then Sunday, then weekday), and verify a 19:00 UTC Thursday session lands on the next Friday and a Dashain weekday is a holiday class
-- [x] 3.3 Implement session classification (live, short, recorded no attendees, excluded under 5 minutes, test account) using the config, and verify the week of Oct 30 – Nov 5, 2026 gives 58 live classes
+- [x] 3.3 Implement session classification (live, short, recorded no attendees, excluded under 5 minutes, test account) using the config, and verify the week of Oct 30 – Nov 5, 2026 gives 58 live classes (59 classes held after the Nov 27 rule revision)
 - [x] 3.4 Implement inferred class mode and the recorded-mode override, and verify an 11:15 Monday session is "smartboard in class" and an 18:30 Wednesday session is "from home"
 - [x] 3.5 Implement session-to-class linking (class ID first, then a unique teacher/school/subject/date match) and grade parsing from class names, and verify "Class 9, Computer" gives 9, "SEE …" gives 10, "Indices" gives unknown, and ambiguous matches stay unlinked
 - [x] 3.6 Implement the aggregates from design Decision 6 and write `class-data.js` deterministically, and verify two runs produce byte-identical files
@@ -36,12 +36,12 @@
 
 ## 5. Home and class KPIs
 
-- [x] 5.1 Build the headline scorecard (total live classes, this week, schools onboarded, municipalities, active teachers) with weekly change and targets, and verify the values match `class-data.js`
-- [x] 5.2 Build the week-by-week trend for live classes and cumulative schools and municipalities, including zero weeks, and verify the Dashain weeks appear with low or zero counts rather than gaps
-- [x] 5.3 Build the breakdowns (teacher, school, municipality, subject, grade, topic) with a week picker, as charts with tables, and verify each breakdown's total equals the live class total for the chosen period
+- [x] 5.1 Build the headline scorecard (total classes held, this week, schools onboarded, municipalities, active teachers) with weekly change and targets, and verify the values match `class-data.js`
+- [x] 5.2 Build the week-by-week trend for classes held and cumulative schools and municipalities, including zero weeks, and verify the Dashain weeks appear with low or zero counts rather than gaps
+- [x] 5.3 Build the breakdowns (teacher, school, municipality, subject, grade, topic) with a week picker, as charts with tables, and verify each breakdown's total equals the classes held total for the chosen period
 - [x] 5.4 Build the day-type, class-mode (labelled estimated), scheduled vs held, and excluded-session KPIs, and verify the "estimated" label and its rule text are visible
 - [x] 5.5 Build the streamer/receiver block, showing school counts and "not recorded yet" for per-receiver classes, and verify it shows the message while there is no receiver field
-- [x] 5.6 Build the attendance KPIs (total attendances, average per live class, overall and weekly), and verify one week's average against a hand calculation from the script output
+- [x] 5.6 Build the attendance KPIs (total attendances, average per class held, overall and weekly), and verify one week's average against a hand calculation from the script output
 - [x] 5.7 Add the Platform totals row from `data/platform-totals.json` (admin panel figures with an as-of date) with a cross-check warning against users, schools and classes exports, and verify the 12 totals render on Home
 
 ## 6. Content sections

@@ -25,17 +25,17 @@ To check the rules after changing the script: `python3 scripts/test_build_class_
 |---|---|---|
 | `private/sessions.csv`, `private/classes.csv`, `private/attendance.csv` | no (gitignored) | App exports. They contain teacher emails. |
 | `private/teachers.csv` | no (gitignored) | Teacher email → display name. `source` is `payments` (name from the payment tables), `email-check` (guessed from the email, please confirm), `unknown` (shown as "Unnamed teacher") or `test-account`. |
-| `schools.csv` | yes | School name exactly as in the app, short name, municipality, role (`streamer`, `receiver`, `local`), status (`active`, `onboarded`, `onboarding`, `inactive`), and onboarding date. Only `active` and `onboarded` schools with a date count as onboarded. |
-| `municipalities.csv` | yes | Municipalities with a signed agreement and whether each counts toward the FY target. |
+| `schools.csv` | yes | School name exactly as in the app, short name, municipality, role (`streamer`, `receiver`, `local`), status (`active`, `onboarded`, `onboarding`, `inactive`), and onboarding date. A school counts as onboarded once it has an Abhyas app account (`account_in_app` = yes; checked against `private/schools.csv` when present), whatever its status. `onboarded_on` is the account creation date; a school without one is counted from the latest week only. |
+| `municipalities.csv` | yes | Municipalities with a signed agreement, whether each counts toward the FY target, and `map_id` (`District|Name` in the reach map's boundaries) so it is shaded on the map. |
 | `holidays.csv` | yes | Public holidays. Dates marked "verify" should be checked against the official Nepal Government holiday list. |
 | `manual-weekly.csv` | yes | Class counts from the weekly updates, used for reconciliation only. |
 | `platform-totals.json` | yes | The 12 totals from the Abhyas admin panel (teachers, students, schools, classes…), copied by hand with an `as_of` date. Shown as "Platform totals" on Home. The script warns if teachers, schools or classes disagree with `private/users.csv`, `private/schools.csv` or `private/classes.csv`. |
 | `private/users.csv`, `private/schools.csv` | no (gitignored) | Optional app exports, used only for that cross-check. |
-| `config.json` | yes | Rules: live-class thresholds, school hours and days used to estimate class mode, test accounts, targets. |
+| `config.json` | yes | Rules: class held thresholds, weekly class target (35), school hours and days used to estimate class mode, test accounts, targets. |
 
 ## Rules (see `config.json`)
 
-- **Live class:** 20+ minutes and at least 1 attendee. Under 5 minutes is ignored. 5–19 minutes counts as a short session. 20+ minutes with no attendees counts as "recorded, no live attendees".
+- **Class held:** a finished session of 5+ minutes, with or without student log-ins. Classes with no log-ins (usually watched on a classroom smartboard) are counted and also shown separately. Sessions under 5 minutes and sessions still running (no duration yet) are not counted.
 - **Week:** Friday to Thursday, Nepal time (UTC+5:45).
 - **Class mode (estimated):** starts 10:00–16:00 on Sunday–Friday and not a holiday → smartboard in class; otherwise from home. A `class_mode` column in the sessions export, once the app adds it, replaces the estimate.
 - **Grade (estimated):** read from class names ("Class 9, …", "SEE …" → 10). A `grade` column in the classes export replaces the estimate. A session gets a grade and topic only when it matches exactly one created class with the same teacher, school, subject and date, or by `class_id` once the app adds it.

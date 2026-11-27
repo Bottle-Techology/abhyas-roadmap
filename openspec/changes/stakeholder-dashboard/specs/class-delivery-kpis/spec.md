@@ -7,18 +7,18 @@ Defines the class-delivery and growth KPIs the stakeholder dashboard shows, and 
 ## ADDED Requirements
 
 ### Requirement: Headline scorecard
-Home SHALL show headline KPIs for: total live classes, live classes this week, schools onboarded, municipalities onboarded, and active teachers. Each SHALL show its overall value and its change in the latest week.
+Home SHALL show headline KPIs for: total classes held, classes held this week, schools onboarded, municipalities onboarded, and active teachers. Each SHALL show its overall value and its change in the latest week. A school SHALL count as onboarded once its account exists in the Abhyas app, whatever its activity status.
 
 #### Scenario: Scorecard values
 - **WHEN** a reader views Home
 - **THEN** each headline KPI shows an overall value and a "this week" change, with the week's dates stated
 
 #### Scenario: Target comparison
-- **WHEN** a KPI has a target (weekly classes: 20 per week; municipalities: 20 for FY 2083–84)
+- **WHEN** a KPI has a target (weekly classes: 35 per week; municipalities: 20 for FY 2083–84)
 - **THEN** the KPI shows progress against that target
 
 ### Requirement: Platform totals
-Home SHALL show the Abhyas admin panel's platform totals (teachers, verified teachers, students, schools, pending schools, municipalities, classes created, live now, finished, canceled, recommendations, open reports) with the date they were taken, labelled as raw app counts distinct from the live-class KPIs.
+Home SHALL show the Abhyas admin panel's platform totals (teachers, verified teachers, students, schools, pending schools, municipalities, classes created, finished, canceled, recommendations, open reports; the momentary "live now" count is not shown) with the date they were taken, labelled as raw app counts distinct from the classes held KPIs.
 
 #### Scenario: Totals shown with their date
 - **WHEN** a reader views Home and platform totals are available
@@ -36,47 +36,47 @@ KPIs reported per week SHALL use weeks running Friday through Thursday in Nepal 
 - **THEN** it counts in the week of Oct 30 – Nov 5, 2026
 
 ### Requirement: Week-by-week trend
-Home SHALL show live classes, schools onboarded and municipalities onboarded week by week from the first week with data to the latest week.
+Home SHALL show classes held, schools onboarded and municipalities onboarded week by week from the first week with data to the latest week.
 
 #### Scenario: Weekly trend shown
 - **WHEN** a reader views the trend
-- **THEN** each week appears with its live class count, and cumulative schools and municipalities onboarded as of that week
+- **THEN** each week appears with its class held count, and cumulative schools and municipalities onboarded as of that week
 
 #### Scenario: Week with no classes
-- **WHEN** a week has no live classes (for example during Dashain)
+- **WHEN** a week has no classes held (for example during Dashain)
 - **THEN** that week appears with a count of zero rather than being skipped
 
 ### Requirement: Breakdown by dimension
-The dashboard SHALL break live classes down by teacher, school, municipality, subject, grade, and topic. Each breakdown SHALL be available both overall and for a chosen week.
+The dashboard SHALL break classes held down by teacher, school, municipality, subject, grade, and topic. Each breakdown SHALL be available both overall and for a chosen week.
 
 #### Scenario: Breakdown by teacher for one week
 - **WHEN** a reader chooses the week Oct 30 – Nov 5, 2026 and the teacher breakdown
-- **THEN** each teacher with live classes that week is listed with their count, by display name
+- **THEN** each teacher with classes held that week is listed with their count, by display name
 
 #### Scenario: Unknown value
-- **WHEN** a live class has no known grade or topic
-- **THEN** it is counted under "Unknown" in that breakdown, so breakdown totals equal the live class total
+- **WHEN** a class held has no known grade or topic
+- **THEN** it is counted under "Unknown" in that breakdown, so breakdown totals equal the class held total
 
 ### Requirement: Day-type KPIs
-The dashboard SHALL count live classes separately by day type: weekday, Saturday, Sunday, and public holiday. A class on a public holiday SHALL count as a holiday class whatever day of the week it falls on.
+The dashboard SHALL count classes held separately by day type: weekday, Saturday, Sunday, and public holiday. A class on a public holiday SHALL count as a holiday class whatever day of the week it falls on.
 
 #### Scenario: Sunday class
-- **WHEN** a live class runs on a Sunday that is not a public holiday
+- **WHEN** a class held runs on a Sunday that is not a public holiday
 - **THEN** it counts as a Sunday class
 
 #### Scenario: Holiday on a weekday
-- **WHEN** a live class runs on a Tuesday listed in the holiday calendar
+- **WHEN** a class held runs on a Tuesday listed in the holiday calendar
 - **THEN** it counts as a holiday class, not a weekday class
 
 ### Requirement: Class mode KPIs
-The dashboard SHALL count live classes separately as "smartboard in class" and "from home". While class mode is inferred rather than recorded, the dashboard SHALL label these counts as estimated.
+The dashboard SHALL count classes held separately as "smartboard in class" and "from home". While class mode is inferred rather than recorded, the dashboard SHALL label these counts as estimated.
 
 #### Scenario: Estimated label
 - **WHEN** class mode comes from the inference rule rather than a recorded field
 - **THEN** the class mode KPIs are labelled "estimated" with a short explanation of the rule
 
 ### Requirement: Streamer and receiver KPIs
-The dashboard SHALL show the number of streamer schools and receiver schools. Live classes per receiver school SHALL be shown once the app records which receiver schools joined each session; until then the dashboard SHALL state that this data is not yet recorded.
+The dashboard SHALL show the number of streamer schools and receiver schools. Classes held per receiver school SHALL be shown once the app records which receiver schools joined each session; until then the dashboard SHALL state that this data is not yet recorded.
 
 #### Scenario: Receiver data not yet available
 - **WHEN** the session data has no receiver school field
@@ -89,19 +89,19 @@ The dashboard SHALL show how many created classes were held and how many never r
 - **WHEN** a created class has a session count of zero
 - **THEN** it counts as scheduled but not held
 
-### Requirement: Excluded session counts
-The dashboard SHALL show, alongside the live class total, the counts of short sessions and of sessions with no live attendees, so excluded activity stays visible.
+### Requirement: Classes without log-ins
+The dashboard SHALL show how many classes held had no student log-ins, overall and for the latest week, explaining that these are usually classes watched on a classroom smartboard.
 
-#### Scenario: Recorded session without attendees
-- **WHEN** a session ran 45 minutes with zero attendees
-- **THEN** it is not counted as a live class and is counted under "recorded, no live attendees"
+#### Scenario: Smartboard class
+- **WHEN** a class held had zero attendees logged in
+- **THEN** it is included in the class total and also counted under "no student log-ins"
 
 ### Requirement: Attendance KPIs
-The dashboard SHALL show total student attendances and average attendees per live class, overall and per week.
+The dashboard SHALL show total student log-ins and average student log-ins per class held, overall and per week.
 
 #### Scenario: Average attendees
-- **WHEN** a week has 10 live classes with 50 attendees in total
-- **THEN** the average attendees per live class for that week is 5
+- **WHEN** a week has 10 classes held with 50 attendees in total
+- **THEN** the average student log-ins per class held for that week is 5
 
 ### Requirement: Teacher privacy
 The dashboard SHALL identify teachers only by display name and SHALL NOT show teacher email addresses.

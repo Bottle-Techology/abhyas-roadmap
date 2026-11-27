@@ -361,6 +361,7 @@ a.nav-item{color:inherit}
   .chart-box{height:220px}
 }
 </style>
+<script src="class-data.js"></script>
 </head>
 <body>
 <script>
@@ -426,7 +427,6 @@ a.nav-item{color:inherit}
     <a class="nav-item" href="#home" data-sec="home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
     <a class="nav-item" href="#payments" data-sec="payments"><span class="nav-icon">💰</span><span class="nav-label">Teacher Payments</span></a>
     <a class="nav-item" href="#sales" data-sec="sales"><span class="nav-icon">🤝</span><span class="nav-label">Sales</span></a>
-    <a class="nav-item" href="#marketing" data-sec="marketing"><span class="nav-icon">📣</span><span class="nav-label">Marketing Reports</span></a>
     <a class="nav-item" href="#meetings" data-sec="meetings"><span class="nav-icon">🗓</span><span class="nav-label">Meeting Minutes</span></a>
     <a class="nav-item" href="#reach" data-sec="reach"><span class="nav-icon">🗺</span><span class="nav-label">Abhyas Reach</span></a>
     <a class="nav-item" href="#product" data-sec="product"><span class="nav-icon">🛠</span><span class="nav-label">Product Roadmap</span></a>
@@ -456,9 +456,9 @@ a.nav-item{color:inherit}
 
     <div class="grid-2">
       <div class="panel">
-        <h3>Live classes per week</h3>
-        <div class="hint" id="trend-hint">Friday–Thursday weeks, Nepal time. Dashed line: target of 20 per week.</div>
-        <div class="chart-box"><canvas id="chart-weekly" aria-label="Live classes per week"></canvas></div>
+        <h3>Classes held per week</h3>
+        <div class="hint" id="trend-hint">Friday–Thursday weeks, Nepal time. Dashed line: weekly target.</div>
+        <div class="chart-box"><canvas id="chart-weekly" aria-label="Classes held per week"></canvas></div>
       </div>
       <div class="panel">
         <h3>Schools and municipalities onboarded</h3>
@@ -511,11 +511,11 @@ a.nav-item{color:inherit}
         <div class="tbl-wrap"><table class="tbl" id="sched-table"></table></div>
       </div>
       <div class="panel">
-        <h3>Sessions not counted as live classes</h3>
+        <h3>Classes held with no student log-ins</h3>
         <div class="hint" id="excl-hint"></div>
         <div class="grid-4" id="excluded"></div>
         <h3 style="margin-top:16px">Manual log vs app</h3>
-        <div class="hint">Class counts from the weekly updates compared with live classes in the app. A positive difference means classes were logged by hand that the app did not record (for example classes run outside the app).</div>
+        <div class="hint">Class counts from the weekly updates compared with classes held in the app. A positive difference means classes were logged by hand that the app did not record (for example classes run outside the app).</div>
         <div class="tbl-wrap"><table class="tbl" id="recon-table"></table></div>
       </div>
     </div>
@@ -1078,76 +1078,6 @@ a.nav-item{color:inherit}
   
   </div>
 
-  <!-- ═══ MARKETING (from index-old.html, plus report slots) ═══ -->
-  <div class="page" id="page-marketing">
-    <div class="section-head"><h2 class="section-title">Marketing & YouTube</h2><div class="section-line"></div><span class="section-tag">@AbhyasEducationTechnology · Live</span></div>
-
-    <div class="visit-report-card" style="border-color:rgba(239,68,68,0.4)">
-      <div class="visit-report-header">
-        <div>
-          <div class="visit-report-title">📺 YouTube Channel — Live</div>
-          <div class="visit-report-meta">youtube.com/@AbhyasEducationTechnology</div>
-        </div>
-        <a href="https://www.youtube.com/@AbhyasEducationTechnology" target="_blank" style="font-family:var(--font-mono);font-size:10px;padding:4px 10px;border-radius:8px;background:rgba(239,68,68,0.15);color:#FCA5A5;text-decoration:none;border:1px solid rgba(239,68,68,0.3)">Open Channel ↗</a>
-      </div>
-      <div class="finding-block">
-        <div class="finding-label">Channel description (from YouTube)</div>
-        <div class="finding-text">Abhyas is a digital learning platform designed to make teaching and learning more effective, clear, and organized. Aligned with Nepal government's Digital Education Policy. Connects classroom instruction with digital tools — making education technology-friendly and accessible to all children.</div>
-      </div>
-      <div class="finding-block">
-        <div class="finding-label">Current content focus</div>
-        <div class="finding-text">
-          <div class="insight-row"><span class="insight-icon">✅</span><div class="insight-body"><strong>Platform how-to videos</strong> — tutorials for teachers and students on using Abhyas features.</div></div>
-          <div class="insight-row"><span class="insight-icon">📋</span><div class="insight-body">Planned: AI for Teachers · AI for Students · Municipality training sessions. See Training & Sessions track.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-head"><h2 class="section-title">YouTube strategy tasks</h2><div class="section-line"></div></div>
-    <div class="task-group">
-      <div class="task-group-header"><span>Content pipeline — active</span></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Record AI for Teachers session — upload to YouTube</div><div class="task-note">Run live via Abhyas, record, publish as tutorial video. Part of training sessions track.</div></div><div class="task-right"><span class="priority-p1">P1</span><span class="pill pill-amber">Planned</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Record AI for Students session — upload to YouTube</div></div><div class="task-right"><span class="priority-p1">P1</span><span class="pill pill-amber">Planned</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Record Municipality Training session — upload to YouTube</div><div class="task-note">Positions Abhyas as the go-to digital education resource for local govt.</div></div><div class="task-right"><span class="priority-p2">P2</span><span class="pill pill-amber">Planned</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Record Sunday Live Class highlights — weekly short clips</div><div class="task-note">Social proof content. Khagendra teacher teaching Class 8–10 via Abhyas. Shows platform in real use.</div></div><div class="task-right"><span class="priority-p2">P2</span><span class="pill pill-blue">Ongoing</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Record Khagendra inclusive education pilot — documentary short</div><div class="task-note">Disabled/bedridden students learning from home via Abhyas. High-impact content for donor proposals and GIZ outreach.</div></div><div class="task-right"><span class="priority-p1">P1</span><span class="pill pill-blue">When pilot active</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Cross-link YouTube channel in German Embassy grant application and GIZ concept note</div><div class="task-note">Video evidence of active platform use strengthens both applications significantly.</div></div><div class="task-right"><span class="priority-p2">P2</span><span class="pill pill-blue">Before submissions</span></div></div>
-    </div>
-
-    <!-- PODCAST PLAN — FY 2083–84 -->
-    <div class="section-head"><h2 class="section-title">🎬 Gauthali screening #2 — Sunday Aug 16</h2><div class="section-line"></div><span class="section-tag">Planning in progress · added Aug 13</span></div>
-    <div class="info-box info-blue"><strong>Gauthali movie screening #2</strong> — Sunday, Aug 16: Khagendra Class 8–10 + teachers, <strong>~200 students</strong>. Planning in progress. (Screening #1: Shrawan 8, ~80 participants, Apple Entertainment + QFX — see Gauthali page. Confirm sponsor/venue for #2.)</div>
-
-    <div class="section-head"><h2 class="section-title">🎙 Abhyas Podcast — FY 2083–84 plan</h2><div class="section-line"></div><span class="section-tag">Added Jul 31, 2026 · new channel this fiscal year</span></div>
-    <div class="info-box info-blue"><strong>Why a podcast:</strong> long-form storytelling for the audiences the short-form channels can't reach — municipality officials, principals, donors, and parents. Voices from the field (Kiran Sir's adoption story, HRDC inclusive classes, municipality partnerships) carry the mission better than ads, and each episode becomes reusable content (clips → TikTok/Reels, transcripts → LinkedIn/blog).</div>
-    <table class="growth-table">
-      <thead><tr><th>Element</th><th>Plan (draft — confirm)</th></tr></thead>
-      <tbody>
-        <tr><td>Format</td><td>Conversational interviews · 20–40 min · Nepali (primary)</td></tr>
-        <tr><td>Guests</td><td>Champion teachers (Kiran Sir) · principals (Raghav Sir) · Shiksha Adhikrits · students &amp; parents · partners (HRDC, sponsors)</td></tr>
-        <tr><td>Themes</td><td>Digital learning in community schools · Sunday classes · inclusive education · narrowing the public–private exposure gap · ground activation stories (Gauthali)</td></tr>
-        <tr><td>Cadence</td><td>Start monthly (Q1–Q2) → bi-weekly if traction (Q3–Q4)</td></tr>
-        <tr><td>Distribution</td><td>YouTube (existing channel) + Spotify · clips to TikTok/Instagram · transcript highlights to LinkedIn</td></tr>
-        <tr><td>Production</td><td>Use the existing photo/video retainer (NPR 50K/mo event coverage) — no new budget line assumed; confirm with Bimochan</td></tr>
-      </tbody>
-    </table>
-    <div class="task-group">
-      <div class="task-group-header"><span>Podcast — kickoff tasks</span><span class="pill pill-blue">Q1 FY 2083–84</span></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Define podcast concept — name, format, language, episode length</div><div class="task-note">Draft above; confirm in weekly meeting.</div></div><div class="task-right"><span class="priority-p2">P2</span><span class="pill pill-blue">Q1</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Episode 1 — record with a field champion (suggest: Kiran Sir's adoption story)</div><div class="task-note">Strongest existing story; also feeds the Chamunda FOMO reel and donor material.</div></div><div class="task-right"><span class="priority-p2">P2</span><span class="pill pill-blue">Q1</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Confirm production &amp; budget with Bimochan (reuse video retainer vs new line)</div></div><div class="task-right"><span class="priority-p2">P2</span><span class="pill pill-amber">Before ep. 1</span></div></div>
-      <div class="task-row" onclick="toggleT(this)"><div class="task-check"></div><div class="task-body"><div class="task-name">Set up distribution — Spotify profile + YouTube podcast playlist</div></div><div class="task-right"><span class="priority-p3">P3</span><span class="pill pill-gray">With ep. 1</span></div></div>
-    </div>
-  
-    <div class="section-head"><h2 class="section-title">Monthly marketing report</h2><div class="section-line"></div></div>
-    <div class="grid-2">
-      <div class="slot"><b>Events &amp; ground activation</b><br>Screenings, workshops, school events this month: what happened, attendance, photos.</div>
-      <div class="slot"><b>Social media</b><br>YouTube, Facebook, TikTok, Instagram: posts, views, followers gained.</div>
-      <div class="slot"><b>Press &amp; partners</b><br>Coverage, partner mentions, sponsor activity.</div>
-      <div class="slot"><b>Next month</b><br>Planned campaigns, content and events.</div>
-    </div>
-</div>
-
   <!-- ═══ MEETING MINUTES (from index-old.html) ═══ -->
   <div class="page" id="page-meetings">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
@@ -1476,7 +1406,7 @@ a.nav-item{color:inherit}
       @media(max-width:900px){#page-reach .reach-map{height:400px} #page-reach .reach-jump{margin-left:0} #page-reach .reach-info{max-width:200px} #page-reach .reach-info .reach-pop{min-width:0}}
     </style>
 
-    <div class="section-head"><h2 class="section-title">Abhyas Reach — Nepal map</h2><div class="section-line"></div><span class="section-tag">Schools: EMIS (CEHRD) academic year 2083 · boundaries: map/ local-level data · wards: geoJSON-Nepal (MIT) · fetched Sep 25, 2026 · Nagarjun added Oct 15, 2026</span></div>
+    <div class="section-head"><h2 class="section-title">Abhyas Reach — Nepal map</h2><div class="section-line"></div><span class="section-tag">Schools: EMIS (CEHRD) academic year 2083 · boundaries: map/ local-level data · wards: geoJSON-Nepal (MIT) · fetched Sep 25, 2026 · Godawari &amp; Dakshinkali (signed) added Nov 27, 2026 · Nagarjun added Oct 15, 2026</span></div>
 
     <div class="overview-grid">
       <div class="stat-card blue"><div class="stat-label">Schools reached</div><div class="stat-val" id="reach-k-schools">13</div><div class="stat-sub" id="reach-k-schools-sub">+ 1 receiver hospital (HRDC)</div></div>
@@ -1493,11 +1423,14 @@ a.nav-item{color:inherit}
         <button type="button" class="reach-btn" data-jump="Lalitpur|Lalitpur">LMC</button>
         <button type="button" class="reach-btn" data-jump="Kabhrepalanchok|Banepa">Banepa (HRDC)</button>
         <button type="button" class="reach-btn" data-jump="Kathmandu|Nagarjun">Nagarjun</button>
+        <button type="button" class="reach-btn" data-jump="Lalitpur|Godawari">Godawari</button>
+        <button type="button" class="reach-btn" data-jump="Kathmandu|Dakshinkali">Dakshinkali</button>
         <button type="button" class="reach-btn reach-fs-btn" id="reach-fs-btn" title="Full screen map">⛶ Full screen</button>
       </div>
     </div>
     <div class="reach-legend">
       <span><span class="reach-sq" style="background:#2563EB;opacity:.75"></span>Abhyas activity</span>
+      <span><span class="reach-sq" style="background:#F59E0B;opacity:.7"></span>Signed, no schools on Abhyas yet</span>
       <span><span class="reach-sq" style="background:#E2E8F0"></span>No activity yet</span>
       <span><span class="reach-dot" style="background:#2563EB"></span>📡 Streamer</span>
       <span><span class="reach-dot" style="background:#7C3AED"></span>📥 Receiver</span>
@@ -1555,7 +1488,7 @@ a.nav-item{color:inherit}
         k.nD=Object.keys(k.d).length; k.nM=Object.keys(k.m).length; k.nW=Object.keys(k.w).length; return k;
       }
       function kpiHtml(title,sub,rows,hint){
-        if(!rows.length) return '<div class="reach-pop"><b>'+esc(title)+'</b><div class="h">'+esc(sub)+'</div><div style="margin-top:4px;color:#64748B">No Abhyas activity yet</div></div>';
+        if(!rows.length) return '<div class="reach-pop"><b>'+esc(title)+'</b><div class="h">'+esc(sub)+'</div>'+(hint?'<div style="margin-top:4px;color:#B45309;font-weight:600">'+hint+'</div><div style="color:#64748B">No schools on Abhyas yet</div>':'<div style="margin-top:4px;color:#64748B">No Abhyas activity yet</div>')+'</div>';
         var k=kpis(rows);
         return '<div class="reach-pop"><b>'+esc(title)+'</b><div class="h">'+esc(sub)+'</div><div class="k">'+
           '<span>Schools reached</span><span>'+k.schools+'</span>'+(k.inst?'<span>Receiver hospital</span><span>'+k.inst+'</span>':'')+
@@ -1592,7 +1525,8 @@ a.nav-item{color:inherit}
         document.getElementById('reach-k-g810-sub').textContent='all grades '+fmt(k.students);
         document.getElementById('reach-k-teachers').textContent=fmt(k.teachers);
         document.getElementById('reach-k-munis').textContent=k.nD+' · '+k.nM+' · '+k.nW;
-        document.getElementById('reach-k-scope').textContent='Scope: '+scopeLabel();
+        var sIn=signedIn(function(p){ return state.level==='nepal'||(state.level==='prov'&&p.p===state.prov)||(state.level==='dist'&&p.d===state.dist)||(state.level==='muni'&&p.id===state.muni); }).length;
+        document.getElementById('reach-k-scope').textContent='Scope: '+scopeLabel()+' · '+sIn+' signed municipalit'+(sIn===1?'y':'ies');
       }
       function renderCrumb(){
         var c=document.getElementById('reach-crumb'), parts=[];
@@ -1640,10 +1574,22 @@ a.nav-item{color:inherit}
       function parentLabel(){ if(state.level==='prov') return 'Nepal'; if(state.level==='dist') return PROV_NAME[state.prov]+' Province'; if(state.level==='muni') return distName(state.dist)+' district'; return ''; }
       function goUp(){ if(state.level==='muni') showDist(state.dist); else if(state.level==='dist') showProv(state.prov); else if(state.level==='prov') showNepal(); }
       function renderUp(){ if(!upDiv) return; if(state.level==='nepal'){ upDiv.style.display='none'; } else { upDiv.style.display=''; upDiv.innerHTML='↑ Up to '+esc(parentLabel()); } }
-      var ACTIVE='#2563EB', IDLE='#E2E8F0', BG='#F1F5F9';
-      function activeStyle(a,w){ return a ? {color:'#1D4ED8',weight:(w||1)+0.6,fillColor:ACTIVE,fillOpacity:0.72} : {color:'#FFFFFF',weight:w||1,fillColor:IDLE,fillOpacity:1}; }
+      var ACTIVE='#2563EB', IDLE='#E2E8F0', BG='#F1F5F9', SIGNED_FILL='#F59E0B';
+      function activeStyle(a,w,s){ return a ? {color:'#1D4ED8',weight:(w||1)+0.6,fillColor:ACTIVE,fillOpacity:0.72} : s ? {color:'#B45309',weight:(w||1)+0.6,fillColor:SIGNED_FILL,fillOpacity:0.6} : {color:'#FFFFFF',weight:w||1,fillColor:IDLE,fillOpacity:1}; }
+      // Signed municipalities come from data/municipalities.csv via class-data.js (map_id = "District|Name").
+      var SIGNED=null;
+      function signed(){
+        if(SIGNED) return SIGNED;
+        var M=(window.CLASS_DATA&&window.CLASS_DATA.municipalities&&window.CLASS_DATA.municipalities.list)||[];
+        if(!M.length) return {};
+        SIGNED={};
+        M.forEach(function(m){ if(m.signed_on&&m.map_id) SIGNED[m.map_id]=m; });
+        return SIGNED;
+      }
+      function signedIn(test){ return Object.keys(signed()).filter(function(id){ var f=muniById[id]; return f&&test(f.properties); }); }
+      function signedNote(id){ var m=signed()[id]; if(!m) return ''; return '✍️ Agreement signed'+(m.fy?' · FY 2083–84':'')+(m.name==='Gokarneshwor'?'':' · recorded '+m.signed_on); }
 
-      function provStyle(f){ return activeStyle(REACH.some(function(r){ return r.provId===f.properties.id; }),1.2); }
+      function provStyle(f){ return activeStyle(REACH.some(function(r){ return r.provId===f.properties.id; }),1.2,signedIn(function(p){ return p.p===f.properties.id; }).length>0); }
       function showNepal(){
         state={level:'nepal',prov:null,dist:null,muni:null};
         clear(distLayer); clear(muniLayer); clear(wardLayer); clear(pinLayer);
@@ -1657,7 +1603,7 @@ a.nav-item{color:inherit}
         provLayer.setStyle(function(f){ return f.properties.id===pid ? {color:'#1E3A5F',weight:2,fillOpacity:0} : {color:'#FFFFFF',weight:1,fillColor:BG,fillOpacity:1}; });
         var feats=GEO.dist.features.filter(function(f){ return f.properties.p===pid; });
         distLayer=L.geoJSON({type:'FeatureCollection',features:feats},{
-          style:function(f){ return activeStyle(REACH.some(function(r){ return r.distId===f.properties.id; }),1); },
+          style:function(f){ return activeStyle(REACH.some(function(r){ return r.distId===f.properties.id; }),1,signedIn(function(p){ return p.d===f.properties.id; }).length>0); },
           onEachFeature:function(f,l){
             var rows=REACH.filter(function(r){ return r.distId===f.properties.id; });
             bindArea(l,f.properties.n,kpiHtml(f.properties.n+' district',(f.properties.ne||'')+' · '+PROV_NAME[pid]+' Province',rows,'Click to see municipalities'),function(){ return distLayer; },function(){ showDist(f.properties.id); });
@@ -1674,10 +1620,10 @@ a.nav-item{color:inherit}
         distLayer.setStyle(function(f){ return f.properties.id===did ? {weight:0,fillOpacity:0} : {color:'#FFFFFF',weight:0.8,fillColor:BG,fillOpacity:1}; });
         var feats=GEO.muni.features.filter(function(f){ return f.properties.d===did; });
         muniLayer=L.geoJSON({type:'FeatureCollection',features:feats},{
-          style:function(f){ return activeStyle(REACH.some(function(r){ return r.muniId===f.properties.id; }),0.8); },
+          style:function(f){ return activeStyle(REACH.some(function(r){ return r.muniId===f.properties.id; }),0.8,!!signed()[f.properties.id]); },
           onEachFeature:function(f,l){
-            var rows=REACH.filter(function(r){ return r.muniId===f.properties.id; });
-            bindArea(l,muniName(f.properties.id),kpiHtml(muniName(f.properties.id),(f.properties.ne||'')+' · '+d.properties.n+' district',rows,rows.length?'Click to see wards &amp; schools':''),function(){ return muniLayer; },function(){ if(rows.length) showMuni(f.properties.id); });
+            var rows=REACH.filter(function(r){ return r.muniId===f.properties.id; }), sn=signedNote(f.properties.id);
+            bindArea(l,muniName(f.properties.id),kpiHtml(muniName(f.properties.id),(f.properties.ne||'')+' · '+d.properties.n+' district',rows,[sn,rows.length?'Click to see wards &amp; schools':''].filter(Boolean).join('<br>')),function(){ return muniLayer; },function(){ if(rows.length) showMuni(f.properties.id); });
           }
         }).addTo(map);
         setLabels(feats,function(f){ return f.properties.n; },function(f){ return REACH.some(function(r){ return r.muniId===f.properties.id; }); });
@@ -1813,7 +1759,11 @@ a.nav-item{color:inherit}
   <div class="page" id="page-archive">
     <div class="section-head"><h2 class="section-title">Archive</h2><div class="section-line"></div></div>
     <div class="freshness">Every page from the previous dashboard is kept in <a href="index-old.html">index-old.html</a>. Nothing was deleted. Each link opens that page.</div>
-        <div class="archive-group"><h3>Merged into the new sections (originals)</h3><div class="archive-list">
+        <div class="archive-group"><h3>Archived Nov 27, 2026</h3><div class="archive-list">
+      <a href="index-old.html#marketing">Marketing &amp; YouTube<span>#marketing</span></a>
+      <a href="index-old.html#issues">Implementation Issues Log<span>#issues</span></a>
+    </div></div>
+    <div class="archive-group"><h3>Merged into the new sections (originals)</h3><div class="archive-list">
       <a href="index-old.html#sales">Sales &amp; Pipeline<span>#sales</span></a>
       <a href="index-old.html#sales-old">Sales pipeline (old)<span>#sales-old</span></a>
       <a href="index-old.html#salestracker">Sales Tracker — FY 2083–84<span>#salestracker</span></a>
@@ -1822,7 +1772,6 @@ a.nav-item{color:inherit}
       <a href="index-old.html#product">Product Dev<span>#product</span></a>
       <a href="index-old.html#incentive-payment">Monthly Payment to Teachers — Shrawan 2083<span>#incentive-payment</span></a>
       <a href="index-old.html#meetings">Meeting Minutes — Weekly (Thu 3 PM)<span>#meetings</span></a>
-      <a href="index-old.html#marketing">Marketing &amp; YouTube<span>#marketing</span></a>
       <a href="index-old.html#reach">Abhyas Reach — Map<span>#reach</span></a>
     </div></div>
     <div class="archive-group"><h3>Overview & strategy</h3><div class="archive-list">
@@ -1837,7 +1786,6 @@ a.nav-item{color:inherit}
     </div></div>
     <div class="archive-group"><h3>Implementation & field</h3><div class="archive-list">
       <a href="index-old.html#impl">Implementation &amp; Customer Success<span>#impl</span></a>
-      <a href="index-old.html#issues">Implementation Issues Log<span>#issues</span></a>
       <a href="index-old.html#training">Training &amp; Sessions<span>#training</span></a>
       <a href="index-old.html#fieldvisits">Field Visits<span>#fieldvisits</span></a>
       <a href="index-old.html#nextvisit">Field visits — week of Jun 8–12<span>#nextvisit</span></a>
@@ -1856,7 +1804,6 @@ a.nav-item{color:inherit}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="class-data.js"></script>
 <script>
 // ── HELPERS USED BY PAGES COPIED FROM index-old.html ──
 function toggleT(row){
@@ -1870,7 +1817,6 @@ var SECTIONS={
   home:{page:'page-home',title:'Home'},
   payments:{page:'page-incentive-payment',title:'Monthly Payment to Teachers'},
   sales:{page:'page-sales',title:'Sales'},
-  marketing:{page:'page-marketing',title:'Marketing Reports'},
   meetings:{page:'page-meetings',title:'Weekly Meeting Minutes'},
   reach:{page:'page-reach',title:'Abhyas Reach'},
   product:{page:'page-product',title:'Product Roadmap'},
@@ -1906,14 +1852,14 @@ route();
   var W=D.weeks, last=W[W.length-1], prev=W.length>1?W[W.length-2]:null, T=D.meta.targets||{};
   var R=D.meta.rules;
   document.getElementById('freshness').innerHTML='App data refreshed '+fd(D.meta.refreshed,true)+' · sessions from '+fd(D.meta.first_session,true)+' to '+fd(D.meta.last_session,true)+
-    ' · a <b>live class</b> is a session of '+R.live_class_min_minutes+'+ minutes with at least one attendee · "this week" is '+wl(last)+'.';
+    ' · a <b>class held</b> is a finished session of '+R.live_class_min_minutes+'+ minutes · a <b>school is onboarded</b> once its account exists in the Abhyas app · "this week" is '+wl(last)+'.';
 
   var wkTarget=T.weekly_classes||20, fyT=T.fy_municipalities||20;
   var schoolsChange=prev?last.schools_onboarded-prev.schools_onboarded:last.schools_onboarded;
   var muniChange=prev?last.municipalities-prev.municipalities:last.municipalities;
   var kpis=[
-    {l:'Live classes · overall',v:num(D.totals.live),s:delta(last.live,'this week')},
-    {l:'Live classes · this week',v:num(last.live),s:'target '+wkTarget+' / week · '+(last.live>=wkTarget?'<span class="kpi-delta">+'+(last.live-wkTarget)+' over</span>':'<span style="color:var(--red);font-weight:600">'+(wkTarget-last.live)+' short</span>'),m:Math.min(100,last.live/wkTarget*100)},
+    {l:'Classes held · overall',v:num(D.totals.live),s:delta(last.live,'this week')},
+    {l:'Classes held · this week',v:num(last.live),s:'target '+wkTarget+' / week · '+(last.live>wkTarget?'<span class="kpi-delta">+'+(last.live-wkTarget)+' over</span>':last.live===wkTarget?'<span class="kpi-delta">on target</span>':'<span style="color:var(--red);font-weight:600">'+(wkTarget-last.live)+' short</span>'),m:Math.min(100,last.live/wkTarget*100)},
     {l:'Schools onboarded',v:num(D.schools.onboarded),s:delta(schoolsChange,'this week')},
     {l:'Municipalities',v:num(D.municipalities.signed),s:delta(muniChange,'this week')+' · '+(T.fy_label||'FY')+': '+D.municipalities.fy_signed+' / '+fyT,m:D.municipalities.fy_signed/fyT*100},
     {l:'Active teachers',v:num(D.totals.teachers),s:delta(last.new_teachers,'new this week')}
@@ -1925,7 +1871,7 @@ route();
   if(D.platform&&D.platform.totals&&D.platform.totals.length){
     document.getElementById('platform-panel').style.display='';
     document.getElementById('platform-hint').textContent='Everything recorded in the app, from the '+(D.platform.source||'admin panel')+' as of '+fd(D.platform.as_of,true)+
-      '. These are raw app counts (every class created, every account); the scorecard above counts only live classes as defined below it.';
+      '. These are raw app counts (every class created, every account); the scorecard above counts classes held (finished sessions of 5+ minutes).';
     document.getElementById('platform').innerHTML=D.platform.totals.map(function(t){
       return '<div class="mini"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div></div>';
     }).join('');
@@ -1943,10 +1889,10 @@ route();
   var S=D.schools;
   minis('roles',[['Streamer schools',num(S.streamers)],['Receiver schools',num(S.receivers)],['Local-class schools',num(S.local)],['Classes per receiver','—','not recorded yet']]);
   var avg=D.totals.live?D.totals.attendees/D.totals.live:0, lavg=last.live?last.attendees/last.live:0;
-  document.getElementById('att-hint').textContent='Attendances are counted per live class (one student in two classes counts twice).';
+  document.getElementById('att-hint').textContent='Student log-ins per class held (one student in two classes counts twice). Students watching on a classroom smartboard do not log in, so this undercounts students reached.';
   minis('attendance',[['Attendances',num(D.totals.attendees),'('+num(last.attendees)+' this week)'],['Avg per class',avg.toFixed(1),'('+lavg.toFixed(1)+' this week)']].concat(D.attendance_export&&D.attendance_export.avg_minutes_in_class?[['Avg minutes in class',D.attendance_export.avg_minutes_in_class,'from attendance export']]:[]));
-  document.getElementById('excl-hint').textContent='Shown so nothing is hidden. Short: '+R.exclude_below_minutes+'–'+(R.live_class_min_minutes-1)+' minutes. Sessions under '+R.exclude_below_minutes+' minutes and test accounts are ignored.';
-  minis('excluded',[['Short sessions',num(D.totals.short),'('+last.short+' this week)'],['Recorded, no live attendees',num(D.totals.recorded_no_attendees),'('+last.recorded_no_attendees+' this week)']]);
+  document.getElementById('excl-hint').textContent='Counted as classes held. No student logged in, which usually means the class was watched on the classroom smartboard. Sessions under '+R.exclude_below_minutes+' minutes, unfinished sessions and test accounts are not counted.';
+  minis('excluded',[['No student log-ins',num(D.totals.no_logins),'('+last.no_logins+' this week)'],['Share of classes',(D.totals.live?Math.round(D.totals.no_logins/D.totals.live*100):0)+'%','('+(last.live?Math.round(last.no_logins/last.live*100):0)+'% this week)']]);
 
   // scheduled vs held (latest 8 weeks)
   var sc=D.scheduled.slice(-8).reverse();
@@ -1975,7 +1921,7 @@ route();
     else if(dim==='topic') h='Topic is the class name, for sessions that match exactly one created class.';
     else if(dim==='teacher') h='Teachers are shown by display name.';
     document.getElementById('dim-hint').innerHTML=h+(h?' ':'')+'<span class="est" style="display:'+((dim==='grade'&&D.meta.grade_estimated)?'':'none')+'">estimated</span>';
-    document.getElementById('dim-table').innerHTML='<tr><th>'+label+'</th><th class="n">Live classes</th><th class="n">Share</th><th class="bar-cell"></th></tr>'+
+    document.getElementById('dim-table').innerHTML='<tr><th>'+label+'</th><th class="n">Classes held</th><th class="n">Share</th><th class="bar-cell"></th></tr>'+
       rows.map(function(r){return '<tr><td>'+(dim==='grade'&&r[0]!=='Unknown'?'Grade ':'')+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+(tot?Math.round(r[1]/tot*100):0)+'%</td><td class="bar-cell"><div class="hbar" style="width:'+(r[1]/max*100).toFixed(1)+'%"></div></td></tr>';}).join('')+
       '<tr><td><b>Total</b></td><td class="n"><b>'+tot+'</b></td><td class="n"></td><td></td></tr>';
   }
@@ -1988,7 +1934,7 @@ route();
     Chart.defaults.font.family="'DM Sans',sans-serif"; Chart.defaults.color='#64748B';
     var labels=W.map(function(w){return fd(w.start);});
     new Chart(document.getElementById('chart-weekly'),{type:'bar',data:{labels:labels,datasets:[
-      {label:'Live classes',data:W.map(function(w){return w.live;}),backgroundColor:accent,borderRadius:3,maxBarThickness:22},
+      {label:'Classes held',data:W.map(function(w){return w.live;}),backgroundColor:accent,borderRadius:3,maxBarThickness:22},
       {label:'Target',type:'line',data:W.map(function(){return wkTarget;}),borderColor:amber,borderDash:[5,4],borderWidth:1.5,pointRadius:0}
     ]},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{title:function(i){return 'Week of '+wl(W[i[0].dataIndex]);}}}},
       scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:grid},ticks:{precision:0}}}}});

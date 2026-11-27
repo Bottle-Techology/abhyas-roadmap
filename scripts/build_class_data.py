@@ -268,7 +268,7 @@ def build(inp):
 
     def blank_week(ws):
         return {"start": ws.isoformat(), "end": (ws + dt.timedelta(days=6)).isoformat(),
-                "live": 0, "short": 0, "recorded_no_attendees": 0, "attendees": 0,
+                "live": 0, "short": 0, "recorded_no_attendees": 0, "attendees": 0, "no_logins": 0,
                 "day_type": {"weekday": 0, "saturday": 0, "sunday": 0, "holiday": 0},
                 "mode": {"classroom": 0, "home": 0},
                 "new_teachers": 0, "by": {k: Counter() for k in DIMENSIONS}}
@@ -283,6 +283,8 @@ def build(inp):
             continue
         b["live"] += 1
         b["attendees"] += r["attendees"]
+        if r["attendees"] == 0:
+            b["no_logins"] += 1
         b["day_type"][r["day_type"]] += 1
         b["mode"][r["mode"]] += 1
         for k in DIMENSIONS:
@@ -293,9 +295,36 @@ def build(inp):
         wk[wkey]["new_teachers"] += 1
 
     # onboarding history (schools + municipalities)
+    # A school counts as onboarded once its account exists in the Abhyas app. The app schools
+    # export is the truth when present; otherwise the lookup's account_in_app column.
+    app_names = ({r["school_name"].strip() for r in inp["app_schools"]}
+                 if inp.get("app_schools") is not None else None)
+
+    def has_account(s):
+        if app_names is not None:
+            return s["name"].strip() in app_names
+        return s.get("account_in_app", "").strip().lower() in ("yes", "true", "1")
+
+    if app_names is not None:
+        for s in inp["schools"]:
+            listed = s.get("account_in_app", "").strip().lower() in ("yes", "true", "1")
+            if listed != has_account(s):
+                warnings.append(f"schools.csv account_in_app for {s['name'].strip()} disagrees with the app "
+                                f"schools export (set it to {'yes' if has_account(s) else 'no'})")
+        known = {s["name"].strip() for s in inp["schools"]}
+        for n in sorted(app_names - known):
+            warnings.append(f"App school not in data/schools.csv: {n}")
+
+    onboarded_schools = [s for s in inp["schools"] if has_account(s)]
+    for s in onboarded_schools:
+        if not s["onboarded_on"].strip():
+            warnings.append(f"No onboarded_on (account creation) date for {s['name'].strip()}: "
+                            f"counted from the latest week only")
+    last_week_end = weeks[-1] + dt.timedelta(days=6)
+
     def onboarded(s, upto):
-        return (s["status"].strip() in ("active", "onboarded") and s["onboarded_on"].strip()
-                and dt.date.fromisoformat(s["onboarded_on"].strip()) <= upto)
+        d = s["onboarded_on"].strip()
+        return dt.date.fromisoformat(d) <= upto if d else upto >= last_week_end
 
     def signed(m, upto):
         return m["signed_on"].strip() and dt.date.fromisoformat(m["signed_on"].strip()) <= upto
@@ -306,7 +335,7 @@ def build(inp):
         end = ws + dt.timedelta(days=6)
         cum += b["live"]
         b["cumulative_live"] = cum
-        b["schools_onboarded"] = sum(1 for s in inp["schools"] if onboarded(s, end))
+        b["schools_onboarded"] = sum(1 for s in onboarded_schools if onboarded(s, end))
         b["municipalities"] = sum(1 for m in inp["municipalities"] if signed(m, end))
         b["by"] = {k: dict(sorted(v.items())) for k, v in b["by"].items()}
 
@@ -321,8 +350,7 @@ def build(inp):
                "sessions_with_smartboard_joins": sum(1 for a in inp["attendance"]
                                                      if to_int(a["smartboard_joins"]) > 0)}
 
-    active_schools = [s for s in inp["schools"] if s["status"].strip() in ("active", "onboarded")]
-    roles = Counter(s["role"].strip() for s in active_schools)
+    roles = Counter(s["role"].strip() for s in onboarded_schools)
     live_total = sum(b["live"] for b in wk.values())
 
     data = {
@@ -333,6 +361,7 @@ def build(inp):
             "week_starts_on": wday,
             "rules": {
                 "live_class_min_minutes": cfg["live_class_min_minutes"],
+                "live_class_min_attendees": cfg.get("live_class_min_attendees", 1),
                 "exclude_below_minutes": cfg["exclude_below_minutes"],
                 "school_hours": cfg["school_hours"],
                 "school_days": cfg["school_days"],
@@ -347,6 +376,7 @@ def build(inp):
             "short": sum(b["short"] for b in wk.values()),
             "recorded_no_attendees": sum(b["recorded_no_attendees"] for b in wk.values()),
             "attendees": sum(b["attendees"] for b in wk.values()),
+            "no_logins": sum(b["no_logins"] for b in wk.values()),
             "teachers": len(teacher_first_week),
             "day_type": {k: sum(b["day_type"][k] for b in wk.values()) for k in ("weekday", "saturday", "sunday", "holiday")},
             "mode": {k: sum(b["mode"][k] for b in wk.values()) for k in ("classroom", "home")},
@@ -355,19 +385,21 @@ def build(inp):
         "weeks": [wk[ws.isoformat()] for ws in weeks],
         "scheduled": [{"week": k, **v} for k, v in sorted(sched.items())],
         "schools": {
-            "onboarded": len([s for s in active_schools if s["onboarded_on"].strip()]),
+            "onboarded": len(onboarded_schools),
             "streamers": roles.get("streamer", 0),
             "receivers": roles.get("receiver", 0),
             "local": roles.get("local", 0),
             "list": [{"name": s["short_name"].strip(), "municipality": s["municipality"].strip(),
                       "role": s["role"].strip(), "status": s["status"].strip(),
-                      "onboarded_on": s["onboarded_on"].strip()} for s in inp["schools"]],
+                      "onboarded_on": s["onboarded_on"].strip(), "account_in_app": has_account(s)}
+                     for s in inp["schools"]],
         },
         "municipalities": {
             "signed": len([m for m in inp["municipalities"] if m["signed_on"].strip()]),
             "fy_signed": len([m for m in inp["municipalities"] if m["signed_on"].strip()
                               and m["counts_toward_fy_target"].strip().lower() in ("yes", "true", "1")]),
             "list": [{"name": m["name"].strip(), "signed_on": m["signed_on"].strip(),
+                      "map_id": m.get("map_id", "").strip(),
                       "fy": m["counts_toward_fy_target"].strip().lower() in ("yes", "true", "1")}
                      for m in inp["municipalities"]],
         },
@@ -431,10 +463,11 @@ def main():
         w.writerows(recon)
 
     t = data["totals"]
-    print(f"class-data.js written: {t['live']} live classes, {t['short']} short, "
-          f"{t['recorded_no_attendees']} recorded without attendees, sessions {data['meta']['first_session']} "
+    print(f"class-data.js written: {t['live']} classes held ({t['no_logins']} with no student log-ins), "
+          f"{t['short']} short, {t['recorded_no_attendees']} recorded without attendees, "
+          f"sessions {data['meta']['first_session']} "
           f"to {data['meta']['last_session']}")
-    print("\nReconciliation (manual vs app live classes):")
+    print("\nReconciliation (manual vs app classes held):")
     print(f"  {'period':25} {'manual':>6} {'app':>5} {'diff':>5}")
     for r in recon:
         print(f"  {r['period_start'] + ' to ' + r['period_end']:25} {r['manual']:>6} {r['app_live']:>5} {r['difference']:>5}")

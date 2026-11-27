@@ -36,7 +36,7 @@ Archive entries link to `index-old.html#<page-id>`, such as `index-old.html#issu
 The new file uses the same gate code and the same `sessionStorage` key. On one origin, signing in once covers both files for the browser session.
 
 ### 4. Fragment routing in the new file
-Sections are addressed by fragment (`#home`, `#payments`, `#sales`, `#marketing`, `#meetings`, `#reach`, `#product`, `#archive`). A `hashchange` listener shows the matching section, and an unknown fragment falls back to `#home`.
+Sections are addressed by fragment (`#home`, `#payments`, `#sales`, `#meetings`, `#reach`, `#product`, `#archive`). A `hashchange` listener shows the matching section, and an unknown fragment falls back to `#home`.
 
 ### 5. Data pipeline: offline script to a generated JS file
 ```
@@ -109,7 +109,7 @@ Updating the skill file itself is part of this change.
 ## Open Questions
 
 These can be settled during or after the build without changing the specs or the tasks:
-- Exact onboarding date for each school: which event counts (MOU signed, accounts created, or first class) is a data-entry choice in `schools.csv`.
+- Onboarding (decided Nov 27, 2026): a school is onboarded when its Abhyas app account exists (`account_in_app` in `schools.csv`, checked against the app's schools export); `onboarded_on` is the account creation date.
 - Display names for the 32 teacher accounts, entered in `teachers.csv`.
-- What Marketing Reports should contain beyond YouTube. The section starts with the current content plus empty slots for events, social media and press.
+- Marketing Reports was archived on Nov 27, 2026; it is reached through Archive in `index-old.html`.
 - Product Roadmap content, from the current product page and `~/bottle/bottle-roadmap/index.html`. The layout is a simple Now / Next / Later board with percent complete.
