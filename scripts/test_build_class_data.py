@@ -15,6 +15,9 @@ CFG = {"exclude_below_minutes": 5, "live_class_min_minutes": 20, "live_class_min
 
 
 class Rules(unittest.TestCase):
+    def test_naive_time_is_already_nepal(self):
+        self.assertEqual(b.nepal_time("2026-11-27 11:05", 345), dt.datetime(2026, 11, 27, 11, 5))
+
     def test_nepal_time_crosses_midnight(self):
         t = b.nepal_time("2026-11-05 19:00:00+00:00", 345)
         self.assertEqual(t, dt.datetime(2026, 11, 6, 0, 45))

@@ -38,4 +38,23 @@ To check the rules after changing the script: `python3 scripts/test_build_class_
 - **Class held:** a finished session of 5+ minutes, with or without student log-ins. Classes with no log-ins (usually watched on a classroom smartboard) are counted and also shown separately. Sessions under 5 minutes and sessions still running (no duration yet) are not counted.
 - **Week:** Friday to Thursday, Nepal time (UTC+5:45).
 - **Class mode (estimated):** starts 10:00–16:00 on Sunday–Friday and not a holiday → smartboard in class; otherwise from home. A `class_mode` column in the sessions export, once the app adds it, replaces the estimate.
-- **Grade (estimated):** read from class names ("Class 9, …", "SEE …" → 10). A `grade` column in the classes export replaces the estimate. A session gets a grade and topic only when it matches exactly one created class with the same teacher, school, subject and date, or by `class_id` once the app adds it.
+- **Grade:** recorded by the app on each session and class since the Nov 27, 2026 exports ("Grade 10" → 10). Older exports fall back to reading it from class names ("Class 9, …", "SEE …" → 10).
+- **Linking:** each session links to its class by `class_id` (all sessions have one since Nov 27, 2026); older exports match on teacher, school, subject and date.
+- **Export formats:** the script accepts both the old and the Nov 27, 2026 column names. Newer exports give times already in Nepal time (no zone); older ones gave UTC. `students_joined` counts students only (the old `attendee_count` seemed to include the teacher), so "no student log-ins" rose from 189 to 283 with the new exports.
+- **Teacher names:** names from the payment tables first, then the app's `teacher_name`.
+- **This week on Home:** the latest complete Friday–Thursday week; a week still under way is noted as in progress.
+
+## EMIS education data (reach map)
+
+`emis-data.js` holds public education figures from EMIS (CEHRD, emis.cehrd.gov.np) for the Abhyas Reach section. It refreshes the student and teacher counts of the reached schools and adds a profile for each signed and pipeline municipality: schools, public schools, schools with Grade 10, Grade 8–10 students (all and public), all students and teachers.
+
+Refresh (needs internet; about 1–2 minutes):
+```
+python3 scripts/fetch_emis.py            # EMIS academic year 2083
+python3 scripts/fetch_emis.py --year 2084
+```
+
+| File | Committed | What it is |
+|---|---|---|
+| `emis-schools.csv` | yes | Reached schools by EMIS code. Add a row when a new school goes on the map. |
+| `emis-municipalities.csv` | yes | Municipalities to profile: EMIS municipality ID, reach-map ID (`District|Name`), sales stage. Update the stage when a municipality moves in the pipeline. |

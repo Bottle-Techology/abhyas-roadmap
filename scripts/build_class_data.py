@@ -64,17 +64,16 @@ def load_inputs():
     return {
         "config": cfg,
         "platform": platform,
-        "users": read_csv(os.path.join(PRIVATE, "users.csv"), ["email"], "users export", optional=True),
+        "users": read_csv(os.path.join(PRIVATE, "users.csv"), [], "users export", optional=True),
         "app_schools": read_csv(os.path.join(PRIVATE, "schools.csv"), ["school_name"], "app schools export",
                                 optional=True),
         "sessions": read_csv(os.path.join(PRIVATE, "sessions.csv"),
-                             ["session_id", "teacher_email", "school_name", "subject",
-                              "started_at", "duration_minutes", "attendee_count"], "sessions export"),
+                             ["session_id", "teacher_email", "subject", "started_at", "duration_minutes"],
+                             "sessions export"),
         "classes": read_csv(os.path.join(PRIVATE, "classes.csv"),
-                            ["class_name", "teacher", "school", "subject", "session_count", "created_date"],
-                            "classes export"),
+                            ["class_name", "school", "subject", "created_date"], "classes export"),
         "attendance": read_csv(os.path.join(PRIVATE, "attendance.csv"),
-                               ["session_date", "teacher", "avg_minutes_in_class", "smartboard_joins"],
+                               ["session_date", "avg_minutes_in_class", "smartboard_joins"],
                                "attendance export", optional=True),
         "teachers": read_csv(os.path.join(PRIVATE, "teachers.csv"), ["email", "display_name"], "teachers lookup"),
         "schools": read_csv(os.path.join(DATA, "schools.csv"),
@@ -85,6 +84,37 @@ def load_inputs():
         "manual": read_csv(os.path.join(DATA, "manual-weekly.csv"),
                            ["period_start", "period_end", "manual_classes"], "manual counts", optional=True) or [],
     }
+
+
+# ── export formats ───────────────────────────────────────────────────────────
+# The app's exports changed on Nov 27, 2026 (class_id, grade, teacher_name, students_joined …).
+# Map the newer column names onto the ones the rules below use, so both formats work.
+ALIASES = {
+    "sessions": {"school_name": "school", "attendee_count": "students_joined"},
+    "classes": {"teacher": "teacher_email", "session_count": "sessions_held"},
+    "attendance": {"teacher": "teacher_email"},
+}
+
+
+def normalise(inp):
+    for kind, pairs in ALIASES.items():
+        rows = inp.get(kind)
+        if not rows:
+            continue
+        for r in rows:
+            for old, new in pairs.items():
+                if old not in r and new in r:
+                    r[old] = r[new]
+        missing = [old for old in pairs if old not in rows[0]]
+        if missing:
+            sys.exit(f"ERROR: {kind} export has none of the columns {missing} (or their new names)")
+    for kind in ("sessions", "classes"):
+        for r in inp.get(kind) or []:
+            g = (r.get("grade") or "").strip()
+            r["grade"] = grade_from_name(g) or g if g else ""
+    if inp.get("users") and "user_type" in inp["users"][0]:
+        inp["users"] = [u for u in inp["users"] if u["user_type"].strip().lower() == "teacher"]
+    return inp
 
 
 # ── rules ────────────────────────────────────────────────────────────────────
@@ -101,11 +131,13 @@ def parse_hhmm(s):
     return dt.time(int(h), int(m))
 
 
-def nepal_time(utc_text, offset_min):
-    t = dt.datetime.fromisoformat(utc_text.strip().replace("Z", "+00:00"))
-    if t.tzinfo is not None:
-        t = t.astimezone(dt.timezone.utc).replace(tzinfo=None)
-    return t + dt.timedelta(minutes=offset_min)
+def nepal_time(text, offset_min):
+    """Timestamps with a zone (the pre-Nov 27 exports, UTC) are converted to Nepal time.
+    Timestamps without one (exports from Nov 27, 2026, e.g. "2026-11-27 11:05") are already Nepal time."""
+    t = dt.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        return t
+    return t.astimezone(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(minutes=offset_min)
 
 
 def week_start(d, start_day):
@@ -171,13 +203,21 @@ def build(inp):
     holidays = {dt.date.fromisoformat(h["date"]): h["name"] for h in inp["holidays"] if h["date"].strip()}
     warnings = []
 
-    names = {norm(t["email"]): t["display_name"].strip() for t in inp["teachers"]}
+    names = {norm(t["email"]): t["display_name"].strip() for t in inp["teachers"]
+             if t.get("source", "").strip() not in ("unknown", "email-check") and t["display_name"].strip()}
+    for s in inp["sessions"]:  # the app's own teacher name fills any gap
+        if (s.get("teacher_name") or "").strip():
+            names.setdefault(norm(s["teacher_email"]), s["teacher_name"].strip())
+    for t in inp["teachers"]:
+        names.setdefault(norm(t["email"]), t["display_name"].strip())
     schools = {s["name"].strip(): s for s in inp["schools"]}
 
     def school_info(name):
         name = (name or "").strip()
         if not name:
             return UNKNOWN_SCHOOL, UNKNOWN
+        if name.lower() == "independent":  # teacher with no school (newer exports)
+            return "Independent teacher (no school)", UNKNOWN
         s = schools.get(name)
         if not s:
             warnings.append(f"School not in data/schools.csv: {name}")
@@ -252,7 +292,7 @@ def build(inp):
             "school": school,
             "municipality": muni,
             "subject": s["subject"].strip() or UNKNOWN,
-            "grade": (link or {}).get("grade") or UNKNOWN,
+            "grade": (s.get("grade") or "").strip() or (link or {}).get("grade") or UNKNOWN,
             "topic": (link or {}).get("topic") or UNKNOWN,
         })
     if not rows:
@@ -439,7 +479,7 @@ def build(inp):
 
 def main():
     try:
-        inp = load_inputs()
+        inp = normalise(load_inputs())
         data, recon, warnings = build(inp)
     except (InputError, ValueError, KeyError) as e:
         print(f"ERROR: {e}\nclass-data.js was not changed.", file=sys.stderr)

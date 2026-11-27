@@ -362,6 +362,7 @@ a.nav-item{color:inherit}
 }
 </style>
 <script src="class-data.js"></script>
+<script src="emis-data.js"></script>
 </head>
 <body>
 <script>
@@ -1451,7 +1452,15 @@ a.nav-item{color:inherit}
     </table>
     </div>
 
-    <div class="info-box info-blue"><strong>Data notes:</strong> Student and teacher counts from the EMIS public report card, academic year 2083. Teacher counts are total school teachers in EMIS (same in 2082 and 2083 — EMIS appears to keep a current staff count, not per-year). School pins from EMIS school GIS, except <strong>≈ approximate</strong>: Chamunda (EMIS pin wrong — OpenStreetMap location, Gokarneshwor-06), Shree Minnath (EMIS pin rounded ~1 km) and HRDC (OpenStreetMap, Banepa-10). HRDC is a receiver hospital for children with disabilities under treatment — not a school, not in EMIS. Province, district and municipality boundaries from the project <code>map/</code> local-level data; ward outlines from the open <em>geoJSON-Nepal</em> dataset (MIT) — all simplified for the web, outlines approximate; no street-map tiles are used. Wards are shaded by the <strong>EMIS ward number</strong>. <strong>⚠ In LMC, 4 school pins fall inside a different ward outline than EMIS lists</strong> (Adarsha Kanya EMIS 12 → outline 3 · Tri-Padma 20 → 4 · Adarsha Saula Yubak 22 → 21 · Shree Minnath 12 → 19, approx pin) — either the boundary dataset's LMC ward numbering or the EMIS ward/pin is off; to verify. Scope of this version: Gokarneshwor, LMC, HRDC (Banepa) and <strong>Nagarjun</strong> (4 streamers added Oct 15, 2026 — Sitapaila, Amar Jyoti, Sita Bal Bikash, Halchowk; EMIS 2083 data + EMIS pins, fetched Oct 15). <strong>No ward outlines for Nagarjun yet</strong> — the municipality outline is shown instead; Nagarjun wards are still counted by EMIS ward number (Sitapaila 4 · Amar Jyoti 10 · Sita Bal Bikash 3 · Halchowk 3).</div>
+    <div class="section-head"><h2 class="section-title">Municipality education profile</h2><div class="section-line"></div><span class="section-tag" id="emis-muni-tag">EMIS · signed and pipeline municipalities · click a row to locate it</span></div>
+    <div class="reach-table-wrap">
+    <table class="growth-table">
+      <thead><tr><th>Municipality</th><th>District</th><th>Stage</th><th>Schools</th><th>Public</th><th>Schools with G10 (public)</th><th>G8–10 students</th><th>G8–10 in public schools</th><th>All students</th><th>Teachers</th></tr></thead>
+      <tbody id="emis-muni-tbody"><tr><td colspan="10">EMIS data not loaded. Run <code>python3 scripts/fetch_emis.py</code>.</td></tr></tbody>
+    </table>
+    </div>
+
+    <div class="info-box info-blue"><strong>Data notes:</strong> Student and teacher counts from the EMIS public report card, academic year 2083, refreshed with <code>scripts/fetch_emis.py</code> (school and municipality figures in <code>emis-data.js</code>; the date is in the municipality table's heading). Teacher counts are total school teachers in EMIS (same in 2082 and 2083 — EMIS appears to keep a current staff count, not per-year). School pins from EMIS school GIS, except <strong>≈ approximate</strong>: Chamunda (EMIS pin wrong — OpenStreetMap location, Gokarneshwor-06), Shree Minnath (EMIS pin rounded ~1 km) and HRDC (OpenStreetMap, Banepa-10). HRDC is a receiver hospital for children with disabilities under treatment — not a school, not in EMIS. Province, district and municipality boundaries from the project <code>map/</code> local-level data; ward outlines from the open <em>geoJSON-Nepal</em> dataset (MIT) — all simplified for the web, outlines approximate; no street-map tiles are used. Wards are shaded by the <strong>EMIS ward number</strong>. <strong>⚠ In LMC, 4 school pins fall inside a different ward outline than EMIS lists</strong> (Adarsha Kanya EMIS 12 → outline 3 · Tri-Padma 20 → 4 · Adarsha Saula Yubak 22 → 21 · Shree Minnath 12 → 19, approx pin) — either the boundary dataset's LMC ward numbering or the EMIS ward/pin is off; to verify. Scope of this version: Gokarneshwor, LMC, HRDC (Banepa) and <strong>Nagarjun</strong> (4 streamers added Oct 15, 2026 — Sitapaila, Amar Jyoti, Sita Bal Bikash, Halchowk; EMIS 2083 data + EMIS pins, fetched Oct 15). <strong>No ward outlines for Nagarjun yet</strong> — the municipality outline is shown instead; Nagarjun wards are still counted by EMIS ward number (Sitapaila 4 · Amar Jyoti 10 · Sita Bal Bikash 3 · Halchowk 3).</div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
@@ -1471,6 +1480,16 @@ a.nav-item{color:inherit}
       var muniById={}, distById={};
       GEO.muni.features.forEach(function(f){ muniById[f.properties.id]=f; });
       GEO.dist.features.forEach(function(f){ distById[f.properties.id]=f; });
+      // Fresh EMIS figures (scripts/fetch_emis.py → emis-data.js) replace the embedded ones when present.
+      var EMIS=window.EMIS_DATA||null, EMIS_MUNI={};
+      if(EMIS){
+        REACH.forEach(function(r){ var s=r.code&&EMIS.schools[r.code]; if(s){ r.g8=s.g8; r.g9=s.g9; r.g10=s.g10; r.students=s.students; r.teachers=s.teachers; } });
+        (EMIS.municipalities||[]).forEach(function(m){ EMIS_MUNI[m.map_id]=m; });
+      }
+      function emisNote(id){
+        var m=EMIS_MUNI[id]; if(!m) return '';
+        return '<b>EMIS '+EMIS.meta.year+'</b> · '+m.schools+' schools ('+m.public_schools+' public) · G8–10 students '+fmt(m.g8+m.g9+m.g10)+' ('+fmt(m.g810_public)+' public) · teachers '+fmt(m.teachers)+' · stage: '+esc(m.stage);
+      }
       var byKey={}; REACH.forEach(function(r){ byKey[r.key]=r; });
 
       function fmt(v){ return v==null ? '—' : v.toLocaleString(); }
@@ -1488,7 +1507,7 @@ a.nav-item{color:inherit}
         k.nD=Object.keys(k.d).length; k.nM=Object.keys(k.m).length; k.nW=Object.keys(k.w).length; return k;
       }
       function kpiHtml(title,sub,rows,hint){
-        if(!rows.length) return '<div class="reach-pop"><b>'+esc(title)+'</b><div class="h">'+esc(sub)+'</div>'+(hint?'<div style="margin-top:4px;color:#B45309;font-weight:600">'+hint+'</div><div style="color:#64748B">No schools on Abhyas yet</div>':'<div style="margin-top:4px;color:#64748B">No Abhyas activity yet</div>')+'</div>';
+        if(!rows.length) return '<div class="reach-pop"><b>'+esc(title)+'</b><div class="h">'+esc(sub)+'</div>'+(hint?'<div style="margin-top:4px;color:#334155">'+hint+'</div><div style="color:#64748B">No schools on Abhyas yet</div>':'<div style="margin-top:4px;color:#64748B">No Abhyas activity yet</div>')+'</div>';
         var k=kpis(rows);
         return '<div class="reach-pop"><b>'+esc(title)+'</b><div class="h">'+esc(sub)+'</div><div class="k">'+
           '<span>Schools reached</span><span>'+k.schools+'</span>'+(k.inst?'<span>Receiver hospital</span><span>'+k.inst+'</span>':'')+
@@ -1551,6 +1570,23 @@ a.nav-item{color:inherit}
         }); });
       }
       function refresh(){ renderCards(); renderCrumb(); renderTable(); setInfo(); renderUp(); }
+      function renderEmisTable(){
+        var tb=document.getElementById('emis-muni-tbody'); if(!EMIS||!tb) return;
+        var order={'signed':0,'institute':1,'agreement due':2,'follow-up':3,'letter sent':4};
+        var M=(EMIS.municipalities||[]).slice().sort(function(a,b){ return (order[a.stage]-order[b.stage])||((b.g8+b.g9+b.g10)-(a.g8+a.g9+a.g10)); });
+        var html='', tot={signed:[0,0,0,0,0,0,0,0],pipe:[0,0,0,0,0,0,0,0]};
+        M.forEach(function(m){
+          var v=[m.schools,m.public_schools,m.schools_with_g10,m.public_schools_with_g10,m.g8+m.g9+m.g10,m.g810_public,m.students,m.teachers];
+          var grp=m.stage==='signed'?'signed':(m.stage==='institute'?null:'pipe'); if(grp) v.forEach(function(x,i){ tot[grp][i]+=x; });
+          html+='<tr data-muni="'+esc(m.map_id)+'"><td><strong>'+esc(m.name)+'</strong>'+(m.note?'<br><span style="font-size:11px;color:#64748B">'+esc(m.note)+'</span>':'')+'</td><td>'+esc(m.district)+'</td><td>'+esc(m.stage)+'</td><td>'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[2]+' ('+v[3]+')</td><td><strong>'+fmt(v[4])+'</strong></td><td>'+fmt(v[5])+'</td><td>'+fmt(v[6])+'</td><td>'+fmt(v[7])+'</td></tr>';
+        });
+        function totRow(l,v){ return '<tr style="background:var(--surface2,#F8FAFC)"><td colspan="3"><strong>'+l+'</strong></td><td>'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[2]+' ('+v[3]+')</td><td><strong>'+fmt(v[4])+'</strong></td><td>'+fmt(v[5])+'</td><td>'+fmt(v[6])+'</td><td>'+fmt(v[7])+'</td></tr>'; }
+        html+=totRow('Total — signed',tot.signed)+totRow('Total — pipeline (agreement due, follow-up, letter sent)',tot.pipe);
+        tb.innerHTML=html;
+        document.getElementById('emis-muni-tag').textContent='EMIS '+EMIS.meta.year+' · fetched '+EMIS.meta.fetched+' · signed and pipeline municipalities · click a row to locate it';
+        tb.querySelectorAll('tr[data-muni]').forEach(function(tr){ tr.addEventListener('click',function(){ if(!map) return; showMuni(tr.getAttribute('data-muni')); page.querySelector('#reach-map').scrollIntoView({behavior:'smooth',block:'center'}); }); });
+      }
+      renderEmisTable();
       function clear(l){ if(l&&map.hasLayer(l)) map.removeLayer(l); }
       function hoverOn(e){ e.target.setStyle({weight:2.5,color:'#1E3A5F'}); if(state.level!=='muni') e.target.bringToFront(); }
       function fit(layerOrBounds,pad){ var b=layerOrBounds.getBounds?layerOrBounds.getBounds():layerOrBounds, o={padding:[pad||14,pad||14]}; if(quiet || !viewReady) { o.animate=false; map.fitBounds(b,o); viewReady=true; } else { map.stop(); o.duration=0.45; map.flyToBounds(b,o); } }
@@ -1622,7 +1658,7 @@ a.nav-item{color:inherit}
         muniLayer=L.geoJSON({type:'FeatureCollection',features:feats},{
           style:function(f){ return activeStyle(REACH.some(function(r){ return r.muniId===f.properties.id; }),0.8,!!signed()[f.properties.id]); },
           onEachFeature:function(f,l){
-            var rows=REACH.filter(function(r){ return r.muniId===f.properties.id; }), sn=signedNote(f.properties.id);
+            var rows=REACH.filter(function(r){ return r.muniId===f.properties.id; }), sn=[signedNote(f.properties.id),emisNote(f.properties.id)].filter(Boolean).join('<br>');
             bindArea(l,muniName(f.properties.id),kpiHtml(muniName(f.properties.id),(f.properties.ne||'')+' · '+d.properties.n+' district',rows,[sn,rows.length?'Click to see wards &amp; schools':''].filter(Boolean).join('<br>')),function(){ return muniLayer; },function(){ if(rows.length) showMuni(f.properties.id); });
           }
         }).addTo(map);
@@ -1722,7 +1758,7 @@ a.nav-item{color:inherit}
       </div>
       <div class="rm-col"><h4>⏭ Next</h4>
         <div class="rm-item next"><b>What municipalities are asking for</b><p>Godawari will adopt only with: a monitoring dashboard (student and teacher attendance), teacher lesson guidelines, exams and evaluation, and school performance profiles.</p><div class="meta">Unlocks Godawari and similar municipalities</div></div>
-        <div class="rm-item next"><b>Data for this dashboard</b><p>Record grade when a class is created, class mode (smartboard or home), which receiver schools joined, and a class ID on each session.</p><div class="meta">Needed for the grade, mode and receiver KPIs</div></div>
+        <div class="rm-item next"><b>Data for this dashboard</b><p>Still needed: class mode (smartboard or home) and which receiver schools joined each session. Grade, class ID, teacher name and per-session smartboard joins arrived in the Nov 27, 2026 exports.</p><div class="meta">Needed for the grade, mode and receiver KPIs</div></div>
         <div class="rm-item next"><b>Dedicated Abhyas developer</b><p>Role still open. Further releases and support depend on this hire.</p><div class="meta">Risk: high</div></div>
       </div>
       <div class="rm-col"><h4>🔭 Later</h4>
@@ -1849,10 +1885,12 @@ route();
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function delta(n,unit){return n>0?'<span class="kpi-delta">+'+num(n)+' '+unit+'</span>':'<span class="kpi-delta zero">no change '+unit+'</span>';}
 
-  var W=D.weeks, last=W[W.length-1], prev=W.length>1?W[W.length-2]:null, T=D.meta.targets||{};
+  // The scorecard uses the latest complete Friday–Thursday week; a week still under way is shown as "in progress".
+  var W=D.weeks, cur=W[W.length-1], inProg=W.length>1&&cur.end>D.meta.refreshed;
+  var last=inProg?W[W.length-2]:cur, li=W.indexOf(last), prev=li>0?W[li-1]:null, T=D.meta.targets||{};
   var R=D.meta.rules;
   document.getElementById('freshness').innerHTML='App data refreshed '+fd(D.meta.refreshed,true)+' · sessions from '+fd(D.meta.first_session,true)+' to '+fd(D.meta.last_session,true)+
-    ' · a <b>class held</b> is a finished session of '+R.live_class_min_minutes+'+ minutes · a <b>school is onboarded</b> once its account exists in the Abhyas app · "this week" is '+wl(last)+'.';
+    ' · a <b>class held</b> is a finished session of '+R.live_class_min_minutes+'+ minutes · a <b>school is onboarded</b> once its account exists in the Abhyas app · "this week" is '+wl(last)+(inProg?' (latest complete week; '+wl(cur)+' is in progress: '+num(cur.live)+' class'+(cur.live===1?'':'es')+' so far)':'')+'.';
 
   var wkTarget=T.weekly_classes||20, fyT=T.fy_municipalities||20;
   var schoolsChange=prev?last.schools_onboarded-prev.schools_onboarded:last.schools_onboarded;
