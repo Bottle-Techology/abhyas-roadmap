@@ -468,6 +468,12 @@ a.nav-item{color:inherit}
       </div>
     </div>
 
+    <div class="panel" id="accounts-panel" style="display:none">
+      <h3>Teachers and students onboarded</h3>
+      <div class="hint" id="accounts-hint">Cumulative app accounts by the date each account was created, as of the end of each week. Students on the left axis, teachers on the right.</div>
+      <div class="chart-box"><canvas id="chart-accounts" aria-label="Teachers and students onboarded"></canvas></div>
+    </div>
+
     <div class="section-head"><h2 class="section-title">Class breakdown</h2><div class="section-line"></div></div>
     <div class="panel">
       <div class="controls">
@@ -1937,7 +1943,8 @@ route();
 
   function minis(el,items){document.getElementById(el).innerHTML=items.map(function(i){return '<div class="mini"><div class="kpi-label">'+i[0]+'</div><div class="kpi-val">'+i[1]+'</div>'+(i[2]?'<div class="kpi-sub">'+i[2]+'</div>':'')+'</div>';}).join('');}
   var dtT=D.totals.day_type;
-  document.getElementById('when-hint').textContent='Overall, with this week in brackets. A class on a public holiday counts as a holiday class whatever the day.';
+  var hpd=(D.meta.holiday_periods||[]).map(function(p){return p.name+' '+fd(p.start)+' – '+fd(p.end);});
+  document.getElementById('when-hint').textContent='Overall, with this week in brackets. A class on a public holiday or during a school holiday period'+(hpd.length?' ('+hpd.join(', ')+')':'')+' counts as a holiday class whatever the day.';
   minis('daytype',[['Weekday',num(dtT.weekday),'('+last.day_type.weekday+' this week)'],['Saturday',num(dtT.saturday),'('+last.day_type.saturday+')'],['Sunday',num(dtT.sunday),'('+last.day_type.sunday+')'],['Holiday',num(dtT.holiday),'('+last.day_type.holiday+')']]);
   var mT=D.totals.mode;
   document.getElementById('mode-est').style.display=D.meta.mode_estimated?'':'none';
@@ -1991,6 +1998,25 @@ route();
     var accent=css.getPropertyValue('--accent').trim()||'#2563EB', amber=css.getPropertyValue('--amber').trim()||'#D97706', green=css.getPropertyValue('--green').trim()||'#059669', grid='#EEF2F7';
     Chart.defaults.font.family="'DM Sans',sans-serif"; Chart.defaults.color='#64748B';
     var labels=W.map(function(w){return fd(w.start);});
+    // Shade holiday periods (data/holidays.csv rows with an end_date) behind every weekly chart.
+    var HP=(D.meta.holiday_periods||[]).map(function(p){
+      var idx=[]; W.forEach(function(w,i){ if(w.end>=p.start&&w.start<=p.end) idx.push(i); });
+      return idx.length?{name:p.name,start:p.start,end:p.end,from:idx[0],to:idx[idx.length-1]}:null;
+    }).filter(Boolean);
+    Chart.register({id:'holidayBands',beforeDatasetsDraw:function(c){
+      if(!HP.length||!c.scales.x) return; var x=c.scales.x, a=c.chartArea, ctx=c.ctx;
+      var step=W.length>1?Math.abs(x.getPixelForValue(1)-x.getPixelForValue(0)):a.right-a.left;
+      ctx.save();
+      HP.forEach(function(p){
+        var l=Math.max(a.left,x.getPixelForValue(p.from)-step/2), r=Math.min(a.right,x.getPixelForValue(p.to)+step/2);
+        ctx.fillStyle='rgba(245,158,11,0.13)'; ctx.fillRect(l,a.top,r-l,a.bottom-a.top);
+        ctx.fillStyle='#B45309'; ctx.font="600 10px 'DM Sans',sans-serif"; ctx.textAlign='center';
+        ctx.fillText(p.name.replace(' school holidays',''),(l+r)/2,a.top+11);
+      });
+      ctx.restore();
+    }});
+    var hpNote=HP.length?' Shaded: '+HP.map(function(p){return p.name+' ('+fd(p.start)+' – '+fd(p.end)+')';}).join(', ')+'.':'';
+    document.getElementById('trend-hint').textContent+=hpNote;
     new Chart(document.getElementById('chart-weekly'),{type:'bar',data:{labels:labels,datasets:[
       {label:'Classes held',data:W.map(function(w){return w.live;}),backgroundColor:accent,borderRadius:3,maxBarThickness:22},
       {label:'Target',type:'line',data:W.map(function(){return wkTarget;}),borderColor:amber,borderDash:[5,4],borderWidth:1.5,pointRadius:0}
@@ -2001,8 +2027,18 @@ route();
       {label:'Municipalities',data:W.map(function(w){return w.municipalities;}),borderColor:green,backgroundColor:green,stepped:true,pointRadius:0,borderWidth:2}
     ]},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10}},tooltip:{callbacks:{title:function(i){return 'Week of '+wl(W[i[0].dataIndex]);}}}},
       scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:grid},ticks:{precision:0}}}}});
+    if(W.length&&W[W.length-1].teachers_onboarded!=null){
+      var lw=W[W.length-1], pw=W.length>1?W[W.length-2]:null;
+      document.getElementById('accounts-panel').style.display='';
+      document.getElementById('accounts-hint').textContent='Cumulative app accounts by the date each account was created, as of the end of each week: '+num(lw.teachers_onboarded)+' teachers and '+num(lw.students_onboarded)+' students'+(pw?' (+'+num(lw.teachers_onboarded-pw.teachers_onboarded)+' teachers, +'+num(lw.students_onboarded-pw.students_onboarded)+' students this week)':'')+'. Students on the left axis, teachers on the right.';
+      new Chart(document.getElementById('chart-accounts'),{type:'line',data:{labels:labels,datasets:[
+        {label:'Students',data:W.map(function(w){return w.students_onboarded;}),borderColor:accent,backgroundColor:accent,pointRadius:0,borderWidth:2,yAxisID:'y'},
+        {label:'Teachers',data:W.map(function(w){return w.teachers_onboarded;}),borderColor:amber,backgroundColor:amber,pointRadius:0,borderWidth:2,yAxisID:'y1'}
+      ]},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10}},tooltip:{callbacks:{title:function(i){return 'Week of '+wl(W[i[0].dataIndex]);}}}},
+        scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8}},y:{beginAtZero:true,position:'left',grid:{color:grid},ticks:{precision:0},title:{display:true,text:'Students'}},y1:{beginAtZero:true,position:'right',grid:{display:false},ticks:{precision:0},title:{display:true,text:'Teachers'}}}}});
+    }
   } else {
-    ['chart-weekly','chart-growth'].forEach(function(id){var c=document.getElementById(id);c.parentNode.innerHTML='<div class="slot">Chart library could not load (offline?). The tables on this page still show every number.</div>';});
+    ['chart-weekly','chart-growth','chart-accounts'].forEach(function(id){var c=document.getElementById(id);c.parentNode.innerHTML='<div class="slot">Chart library could not load (offline?). The tables on this page still show every number.</div>';});
   }
 })();
 </script>

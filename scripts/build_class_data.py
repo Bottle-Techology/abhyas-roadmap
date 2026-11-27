@@ -121,6 +121,10 @@ def normalise(inp):
                 admin_dates[k] = min(admin_dates.get(k, d), d)
         inp["school_account_dates"] = admin_dates
         types = Counter(u["user_type"].strip().lower() for u in inp["users"])
+        # account created dates, for the teachers/students onboarded trend
+        inp["account_dates"] = {kind: sorted(dt.date.fromisoformat(u["joined_date"].strip()[:10]) for u in inp["users"]
+                                             if u["user_type"].strip().lower() == kind and u.get("joined_date", "").strip())
+                                for kind in ("teacher", "student")}
         teachers = [u for u in inp["users"] if u["user_type"].strip().lower() == "teacher"]
         inp["user_counts"] = {
             "total_teachers": types.get("teacher", 0),
@@ -215,7 +219,22 @@ def build(inp):
     cfg = inp["config"]
     off = cfg.get("timezone_offset_minutes", 345)
     wday = cfg.get("week_starts_on", "Sunday")
-    holidays = {dt.date.fromisoformat(h["date"]): h["name"] for h in inp["holidays"] if h["date"].strip()}
+    # single days, plus periods with an end_date (e.g. the Dashain–Tihar school holidays);
+    # a named festival day keeps its own name inside a period
+    holidays, holiday_periods = {}, []
+    for h in inp["holidays"]:
+        if not h["date"].strip():
+            continue
+        a = dt.date.fromisoformat(h["date"].strip())
+        end = (h.get("end_date") or "").strip()
+        if end:
+            b = dt.date.fromisoformat(end)
+            holiday_periods.append({"name": h["name"].strip(), "start": a.isoformat(), "end": b.isoformat()})
+            while a <= b:
+                holidays.setdefault(a, h["name"].strip())
+                a += dt.timedelta(days=1)
+        else:
+            holidays[a] = h["name"].strip()
     warnings = []
 
     # The app export's teacher_name is the source of truth; teachers.csv only fills gaps
@@ -407,6 +426,10 @@ def build(inp):
         b["cumulative_live"] = cum
         b["schools_onboarded"] = sum(1 for s in onboarded_schools if onboarded(s, end))
         b["municipalities"] = sum(1 for m in inp["municipalities"] if signed(m, end))
+        acc = inp.get("account_dates")
+        if acc:
+            b["teachers_onboarded"] = sum(1 for d in acc["teacher"] if d <= end)
+            b["students_onboarded"] = sum(1 for d in acc["student"] if d <= end)
         b["by"] = {k: dict(sorted(v.items())) for k, v in b["by"].items()}
 
     # attendance export extras (optional)
@@ -440,6 +463,7 @@ def build(inp):
             "grade_estimated": not any(c.get("grade_recorded") for v in class_index.values() for c in v),
             "receiver_recorded": any_receiver,
             "targets": cfg.get("targets", {}),
+            "holiday_periods": holiday_periods,
         },
         "totals": {
             "live": live_total,

@@ -1,15 +1,16 @@
-date,name,note
-2026-09-14,Haritalika Teej,approx - verify against the official Nepal Government holiday list
-2026-09-19,Constitution Day,approx (Ashwin 3) - verify
-2026-10-11,Ghatasthapana (Dashain),verify
-2026-10-18,Fulpati (Dashain),verify
-2026-10-19,Maha Ashtami (Dashain),verify
-2026-10-20,Maha Navami (Dashain),verify
-2026-10-21,Vijaya Dashami (Dashain),verify
-2026-10-22,Ekadashi (Dashain),verify
-2026-10-23,Duwadashi (Dashain),verify
-2026-11-08,Laxmi Puja (Tihar),verify
-2026-11-09,Govardhan Puja (Tihar),verify
-2026-11-10,Bhai Tika (Tihar),verify
-2026-11-11,Tihar holiday,verify
-2026-11-15,Chhath Parva,verify
+date,end_date,name,note
+2026-09-14,,Haritalika Teej,approx - verify against the official Nepal Government holiday list
+2026-09-19,,Constitution Day,approx (Ashwin 3) - verify
+2026-10-09,2026-11-18,Dashain–Tihar school holidays,"whole period, schools closed (confirmed by the team Nov 27, 2026)"
+2026-10-11,,Ghatasthapana (Dashain),verify
+2026-10-18,,Fulpati (Dashain),verify
+2026-10-19,,Maha Ashtami (Dashain),verify
+2026-10-20,,Maha Navami (Dashain),verify
+2026-10-21,,Vijaya Dashami (Dashain),verify
+2026-10-22,,Ekadashi (Dashain),verify
+2026-10-23,,Duwadashi (Dashain),verify
+2026-11-08,,Laxmi Puja (Tihar),verify
+2026-11-09,,Govardhan Puja (Tihar),verify
+2026-11-10,,Bhai Tika (Tihar),verify
+2026-11-11,,Tihar holiday,verify
+2026-11-15,,Chhath Parva,verify
