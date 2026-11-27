@@ -1,6 +1,6 @@
 {
   "timezone_offset_minutes": 345,
-  "week_starts_on": "Friday",
+  "week_starts_on": "Sunday",
   "live_class_min_minutes": 5,
   "exclude_below_minutes": 5,
   "live_class_min_attendees": 0,

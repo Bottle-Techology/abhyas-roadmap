@@ -199,7 +199,7 @@ def norm(s):
 def build(inp):
     cfg = inp["config"]
     off = cfg.get("timezone_offset_minutes", 345)
-    wday = cfg.get("week_starts_on", "Friday")
+    wday = cfg.get("week_starts_on", "Sunday")
     holidays = {dt.date.fromisoformat(h["date"]): h["name"] for h in inp["holidays"] if h["date"].strip()}
     warnings = []
 

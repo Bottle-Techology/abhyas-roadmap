@@ -76,7 +76,7 @@ The page only renders; it does no classification. All rules live in one place, t
 Chart.js 4.4.1 from cdnjs, used for the weekly trend and the breakdown bars. Breakdowns are also shown as tables, which stay readable on phones and when the CDN fails. Leaflet 1.9.4 stays for the Reach map.
 
 ### 8. Week and time rules
-Timestamps are parsed as UTC and shifted by +5:45 to Nepal time. Weeks run Friday to Thursday. Day type is decided in this order: holiday calendar, then Saturday, then Sunday, then weekday. These rules are fixed by the specs; the design only places them in the script.
+Timestamps are parsed as UTC and shifted by +5:45 to Nepal time. Weeks run Sunday to Saturday (Friday to Thursday until Nov 27, 2026). Day type is decided in this order: holiday calendar, then Saturday, then Sunday, then weekday. These rules are fixed by the specs; the design only places them in the script.
 
 ### 9. Weekly update process
 The `abhyas-weekly-update` skill is updated so the weekly run becomes:

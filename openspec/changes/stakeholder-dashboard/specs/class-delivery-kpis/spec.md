@@ -29,11 +29,11 @@ Home SHALL show the Abhyas admin panel's platform totals (teachers, verified tea
 - **THEN** the refresh reports a warning naming the total and both values
 
 ### Requirement: Week definition
-KPIs reported per week SHALL use weeks running Friday through Thursday in Nepal time, labelled by their start and end dates.
+KPIs reported per week SHALL use weeks running Sunday through Saturday in Nepal time, labelled by their start and end dates. (Revised Nov 27, 2026 from Friday–Thursday.)
 
-#### Scenario: Session on a Thursday evening
-- **WHEN** a session starts at 19:00 Nepal time on Thursday Nov 5, 2026
-- **THEN** it counts in the week of Oct 30 – Nov 5, 2026
+#### Scenario: Session on a Saturday evening
+- **WHEN** a session starts at 19:00 Nepal time on Saturday Nov 7, 2026
+- **THEN** it counts in the week of Nov 1 – Nov 7, 2026
 
 ### Requirement: Week-by-week trend
 Home SHALL show classes held, schools onboarded and municipalities onboarded week by week from the first week with data to the latest week.

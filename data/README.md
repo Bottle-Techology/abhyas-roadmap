@@ -36,14 +36,14 @@ To check the rules after changing the script: `python3 scripts/test_build_class_
 ## Rules (see `config.json`)
 
 - **Class held:** a finished session of 5+ minutes, with or without student log-ins. Classes with no log-ins (usually watched on a classroom smartboard) are counted and also shown separately. Sessions under 5 minutes and sessions still running (no duration yet) are not counted.
-- **Week:** Friday to Thursday, Nepal time (UTC+5:45).
+- **Week:** Sunday to Saturday, Nepal time (UTC+5:45) (Friday–Thursday until Nov 27, 2026; set by `week_starts_on` in `config.json`).
 - **Class mode (estimated):** starts 10:00–16:00 on Sunday–Friday and not a holiday → smartboard in class; otherwise from home. A `class_mode` column in the sessions export, once the app adds it, replaces the estimate.
 - **Grade:** recorded by the app on each session and class since the Nov 27, 2026 exports ("Grade 10" → 10). Older exports fall back to reading it from class names ("Class 9, …", "SEE …" → 10).
 - **Linking:** each session links to its class by `class_id` (all sessions have one since Nov 27, 2026); older exports match on teacher, school, subject and date.
 - **Export formats:** the script accepts both the old and the Nov 27, 2026 column names. Newer exports give times already in Nepal time (no zone); older ones gave UTC. `students_joined` counts students only (the old `attendee_count` seemed to include the teacher), so "no student log-ins" rose from 189 to 283 with the new exports.
 - **Deleted classes:** a session whose `class_id` is missing from the classes export belongs to a class deleted in the app, so it is not counted (the refresh lists each one).
 - **Teacher names:** names from the payment tables first, then the app's `teacher_name`.
-- **This week on Home:** the latest complete Friday–Thursday week; a week still under way is noted as in progress.
+- **This week on Home:** the current Sunday–Saturday week, marked "in progress" until it ends, with the last full week shown alongside.
 
 ## EMIS education data (reach map)
 

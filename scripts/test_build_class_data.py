@@ -23,6 +23,10 @@ class Rules(unittest.TestCase):
         self.assertEqual(t, dt.datetime(2026, 11, 6, 0, 45))
         self.assertEqual(b.week_start(t.date(), "Friday"), dt.date(2026, 11, 6))
 
+    def test_sunday_week(self):
+        self.assertEqual(b.week_start(dt.date(2026, 11, 7), "Sunday"), dt.date(2026, 11, 1))
+        self.assertEqual(b.week_start(dt.date(2026, 11, 8), "Sunday"), dt.date(2026, 11, 8))
+
     def test_thursday_evening_in_week(self):
         self.assertEqual(b.week_start(dt.date(2026, 11, 5), "Friday"), dt.date(2026, 10, 30))
 

@@ -458,7 +458,7 @@ a.nav-item{color:inherit}
     <div class="grid-2">
       <div class="panel">
         <h3>Classes held per week</h3>
-        <div class="hint" id="trend-hint">Friday–Thursday weeks, Nepal time. Dashed line: weekly target.</div>
+        <div class="hint" id="trend-hint">Sunday–Saturday weeks, Nepal time. Dashed line: weekly target.</div>
         <div class="chart-box"><canvas id="chart-weekly" aria-label="Classes held per week"></canvas></div>
       </div>
       <div class="panel">
@@ -1885,19 +1885,19 @@ route();
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function delta(n,unit){return n>0?'<span class="kpi-delta">+'+num(n)+' '+unit+'</span>':'<span class="kpi-delta zero">no change '+unit+'</span>';}
 
-  // The scorecard uses the latest complete Friday–Thursday week; a week still under way is shown as "in progress".
   var W=D.weeks, cur=W[W.length-1], inProg=W.length>1&&cur.end>D.meta.refreshed;
-  var last=inProg?W[W.length-2]:cur, li=W.indexOf(last), prev=li>0?W[li-1]:null, T=D.meta.targets||{};
+  // Home shows the current week, even while it is in progress (decided Nov 27, 2026).
+  var last=cur, li=W.indexOf(last), prev=li>0?W[li-1]:null, T=D.meta.targets||{};
   var R=D.meta.rules;
   document.getElementById('freshness').innerHTML='App data refreshed '+fd(D.meta.refreshed,true)+' · sessions from '+fd(D.meta.first_session,true)+' to '+fd(D.meta.last_session,true)+
-    ' · a <b>class held</b> is a finished session of '+R.live_class_min_minutes+'+ minutes · a <b>school is onboarded</b> once its account exists in the Abhyas app · "this week" is '+wl(last)+(inProg?' (latest complete week; '+wl(cur)+' is in progress: '+num(cur.live)+' class'+(cur.live===1?'':'es')+' so far)':'')+'.';
+    ' · a <b>class held</b> is a finished session of '+R.live_class_min_minutes+'+ minutes · a <b>school is onboarded</b> once its account exists in the Abhyas app · "this week" is '+wl(last)+(inProg?' (in progress, data to '+fd(D.meta.refreshed)+(prev?'; last full week '+wl(prev)+': '+num(prev.live)+' classes':'')+')':'')+'.';
 
   var wkTarget=T.weekly_classes||20, fyT=T.fy_municipalities||20;
   var schoolsChange=prev?last.schools_onboarded-prev.schools_onboarded:last.schools_onboarded;
   var muniChange=prev?last.municipalities-prev.municipalities:last.municipalities;
   var kpis=[
     {l:'Classes held · overall',v:num(D.totals.live),s:delta(last.live,'this week')},
-    {l:'Classes held · this week',v:num(last.live),s:'target '+wkTarget+' / week · '+(last.live>wkTarget?'<span class="kpi-delta">+'+(last.live-wkTarget)+' over</span>':last.live===wkTarget?'<span class="kpi-delta">on target</span>':'<span style="color:var(--red);font-weight:600">'+(wkTarget-last.live)+' short</span>'),m:Math.min(100,last.live/wkTarget*100)},
+    {l:'Classes held · this week',v:num(last.live),s:'target '+wkTarget+' / week · '+(last.live>wkTarget?'<span class="kpi-delta">+'+(last.live-wkTarget)+' over</span>':last.live===wkTarget?'<span class="kpi-delta">on target</span>':(inProg?'<span style="color:var(--amber,#B45309);font-weight:600">'+(wkTarget-last.live)+' to go, week in progress</span>':'<span style="color:var(--red);font-weight:600">'+(wkTarget-last.live)+' short</span>')),m:Math.min(100,last.live/wkTarget*100)},
     {l:'Schools onboarded',v:num(D.schools.onboarded),s:delta(schoolsChange,'this week')},
     {l:'Municipalities',v:num(D.municipalities.signed),s:delta(muniChange,'this week')+' · '+(T.fy_label||'FY')+': '+D.municipalities.fy_signed+' / '+fyT,m:D.municipalities.fy_signed/fyT*100},
     {l:'Active teachers',v:num(D.totals.teachers),s:delta(last.new_teachers,'new this week')}
