@@ -7,7 +7,7 @@ Defines the class-delivery and growth KPIs the stakeholder dashboard shows, and 
 ## ADDED Requirements
 
 ### Requirement: Headline scorecard
-Home SHALL show headline KPIs for: total classes held, classes held this week, schools onboarded, municipalities onboarded, and active teachers. Each SHALL show its overall value and its change in the latest week. A school SHALL count as onboarded once its account exists in the Abhyas app, whatever its activity status.
+Home SHALL show headline KPIs for: total classes held, classes held this week, schools onboarded, municipalities onboarded, and teachers who have taught (distinct teachers with at least one class held, with the number teaching in the latest week). Each SHALL show its overall value and its change in the latest week. A school SHALL count as onboarded once its account exists in the Abhyas app, whatever its activity status.
 
 #### Scenario: Scorecard values
 - **WHEN** a reader views Home

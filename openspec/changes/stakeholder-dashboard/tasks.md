@@ -36,7 +36,7 @@
 
 ## 5. Home and class KPIs
 
-- [x] 5.1 Build the headline scorecard (total classes held, this week, schools onboarded, municipalities, active teachers) with weekly change and targets, and verify the values match `class-data.js`
+- [x] 5.1 Build the headline scorecard (total classes held, this week, schools onboarded, municipalities, teachers who have taught (renamed from "active teachers" Nov 27)) with weekly change and targets, and verify the values match `class-data.js`
 - [x] 5.2 Build the week-by-week trend for classes held and cumulative schools and municipalities, including zero weeks, and verify the Dashain weeks appear with low or zero counts rather than gaps
 - [x] 5.3 Build the breakdowns (teacher, school, municipality, subject, grade, topic) with a week picker, as charts with tables, and verify each breakdown's total equals the classes held total for the chosen period
 - [x] 5.4 Build the day-type, class-mode (labelled estimated), scheduled vs held, and excluded-session KPIs, and verify the "estimated" label and its rule text are visible

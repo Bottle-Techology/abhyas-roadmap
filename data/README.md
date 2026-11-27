@@ -42,7 +42,7 @@ To check the rules after changing the script: `python3 scripts/test_build_class_
 - **Linking:** each session links to its class by `class_id` (all sessions have one since Nov 27, 2026); older exports match on teacher, school, subject and date.
 - **Export formats:** the script accepts both the old and the Nov 27, 2026 column names. Newer exports give times already in Nepal time (no zone); older ones gave UTC. `students_joined` counts students only (the old `attendee_count` seemed to include the teacher), so "no student log-ins" rose from 189 to 283 with the new exports.
 - **Deleted classes:** a session whose `class_id` is missing from the classes export belongs to a class deleted in the app, so it is not counted (the refresh lists each one).
-- **Teacher names:** names from the payment tables first, then the app's `teacher_name`.
+- **Teacher names:** the app export's `teacher_name` is the source of truth (also for the payment tables); `private/teachers.csv` only fills gaps for older exports.
 - **This week on Home:** the current Sunday–Saturday week, marked "in progress" until it ends, with the last full week shown alongside.
 
 ## EMIS education data (reach map)

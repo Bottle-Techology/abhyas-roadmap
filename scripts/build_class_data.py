@@ -218,13 +218,16 @@ def build(inp):
     holidays = {dt.date.fromisoformat(h["date"]): h["name"] for h in inp["holidays"] if h["date"].strip()}
     warnings = []
 
-    names = {norm(t["email"]): t["display_name"].strip() for t in inp["teachers"]
-             if t.get("source", "").strip() not in ("unknown", "email-check") and t["display_name"].strip()}
-    for s in inp["sessions"]:  # the app's own teacher name fills any gap
-        if (s.get("teacher_name") or "").strip():
-            names.setdefault(norm(s["teacher_email"]), s["teacher_name"].strip())
+    # The app export's teacher_name is the source of truth; teachers.csv only fills gaps
+    # (older exports had no names). Lower-case names are title-cased for display.
+    names = {}
+    for s in inp["sessions"]:
+        n = (s.get("teacher_name") or "").strip()
+        if n:
+            names.setdefault(norm(s["teacher_email"]), n.title() if n == n.lower() else n)
     for t in inp["teachers"]:
-        names.setdefault(norm(t["email"]), t["display_name"].strip())
+        if t["display_name"].strip() and t.get("source", "").strip() != "unknown":
+            names.setdefault(norm(t["email"]), t["display_name"].strip())
     schools = {s["name"].strip(): s for s in inp["schools"]}
 
     def school_info(name):
