@@ -21,7 +21,7 @@ Confirm today's Gregorian date and, if the user knows it, the Bikram Sambat (BS)
 
 Ask **one item at a time, in order**: send a single item, wait for the reply, then move on. Do not bundle them into a checklist. Accept "no update" for any item, and never fabricate movement, a class or a number to fill a gap.
 
-1. **App exports**: have the latest `sessions.csv`, `classes.csv` (and optionally `attendance.csv`, `users.csv`, `schools.csv`) been downloaded from the Abhyas app? Where are they? (They go into `data/private/`, which is gitignored.) Also ask for the current **admin panel totals** (a screenshot is fine) to update `data/platform-totals.json`, including its `as_of` date.
+1. **App exports**: have the latest `sessions.csv`, `classes.csv` (and optionally `attendance.csv`, `users.csv`, `schools.csv`) been downloaded from the Abhyas app? Where are they? (They go into `data/private/`, which is gitignored.) The platform totals on Home are counted from `users.csv`, `schools.csv` and `classes.csv`; no admin panel screenshot is needed.
 2. **Manual class count**: did the team log a class count by hand for this week (for the manual vs app comparison)? Get the period and the number.
 3. **Meeting minutes**: this week's Thursday-meeting date and the list of discussion and decision points (each gets its own numbered line with an emoji, matching the existing style). Include any new implementation issues or blockers here: the old Issues page is archived.
 4. **Sales**: any update this week (new prospect, meeting, stage change, contract signed, letter sent)? If nothing moved, say so.

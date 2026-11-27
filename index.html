@@ -1908,7 +1908,8 @@ route();
 
   if(D.platform&&D.platform.totals&&D.platform.totals.length){
     document.getElementById('platform-panel').style.display='';
-    document.getElementById('platform-hint').textContent='Everything recorded in the app, from the '+(D.platform.source||'admin panel')+' as of '+fd(D.platform.as_of,true)+
+    var fe=D.platform.from_exports||[], others=D.platform.totals.filter(function(t){return fe.indexOf(t.key)<0;}).map(function(t){return t.label.toLowerCase();});
+    document.getElementById('platform-hint').textContent='Everything recorded in the app'+(fe.length?', counted from the app exports of '+fd(D.platform.exports_as_of,true)+(others.length?' ('+others.join(' and ')+' from the '+(D.platform.source||'admin panel')+' as of '+fd(D.platform.as_of,true)+')':''):', from the '+(D.platform.source||'admin panel')+' as of '+fd(D.platform.as_of,true))+
       '. These are raw app counts (every class created, every account); the scorecard above counts classes held (finished sessions of 5+ minutes).';
     document.getElementById('platform').innerHTML=D.platform.totals.map(function(t){
       return '<div class="mini"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div></div>';

@@ -113,7 +113,22 @@ def normalise(inp):
             g = (r.get("grade") or "").strip()
             r["grade"] = grade_from_name(g) or g if g else ""
     if inp.get("users") and "user_type" in inp["users"][0]:
-        inp["users"] = [u for u in inp["users"] if u["user_type"].strip().lower() == "teacher"]
+        # school admin accounts date each school's onboarding (account creation)
+        admin_dates = {}
+        for u in inp["users"]:
+            if u["user_type"].strip().lower() == "school admin" and u.get("school", "").strip() and u.get("joined_date", "").strip():
+                k, d = u["school"].strip(), u["joined_date"].strip()[:10]
+                admin_dates[k] = min(admin_dates.get(k, d), d)
+        inp["school_account_dates"] = admin_dates
+        types = Counter(u["user_type"].strip().lower() for u in inp["users"])
+        teachers = [u for u in inp["users"] if u["user_type"].strip().lower() == "teacher"]
+        inp["user_counts"] = {
+            "total_teachers": types.get("teacher", 0),
+            "verified_teachers": sum(1 for u in teachers if u.get("teacher_verification", "").strip().lower() == "verified"),
+            "total_students": types.get("student", 0),
+            "total_municipalities": types.get("municipality admin", 0),
+        }
+        inp["users"] = teachers
     return inp
 
 
@@ -362,8 +377,14 @@ def build(inp):
             warnings.append(f"App school not in data/schools.csv: {n}")
 
     onboarded_schools = [s for s in inp["schools"] if has_account(s)]
+    # The school admin account's creation date in the users export is the onboarding date
+    # when present; otherwise schools.csv onboarded_on.
+    acct = inp.get("school_account_dates") or {}
     for s in onboarded_schools:
-        if not s["onboarded_on"].strip():
+        d = acct.get(s["name"].strip())
+        if d:
+            s["onboarded_on"] = d
+        elif not s["onboarded_on"].strip():
             warnings.append(f"No onboarded_on (account creation) date for {s['name'].strip()}: "
                             f"counted from the latest week only")
     last_week_end = weeks[-1] + dt.timedelta(days=6)
@@ -452,8 +473,27 @@ def build(inp):
         "attendance_export": att,
     }
 
-    # platform totals (admin panel figures) + cross-check against exports
+    # platform totals: counted from the app exports; platform-totals.json gives the labels and order
     pt = inp.get("platform")
+    computed = dict(inp.get("user_counts") or {})
+    if inp.get("app_schools") is not None:
+        computed["total_schools"] = len(inp["app_schools"])
+        if "is_active" in (inp["app_schools"][0] if inp["app_schools"] else {}):
+            computed["pending_schools"] = sum(1 for s in inp["app_schools"]
+                                              if s["is_active"].strip().lower() not in ("true", "1", "yes"))
+    if inp["classes"] and "status" in inp["classes"][0]:
+        st = Counter(c["status"].strip().lower() for c in inp["classes"])
+        computed.update({"total_classes": len(inp["classes"]), "finished_classes": st.get("finished", 0),
+                         "canceled_classes": st.get("canceled", 0) + st.get("cancelled", 0)})
+    if pt and computed:
+        panel = {k: v for k, _, v in pt["totals"]}
+        for k, v in computed.items():
+            if k in panel and panel[k] != v:
+                print(f"note: {k} {panel[k]} (admin panel {pt.get('as_of', '')}) -> {v} (app exports)")
+        # only totals counted from the exports are shown (decided Nov 27, 2026)
+        pt = {**pt, "totals": [[k, label, computed[k]] for k, label, _ in pt["totals"] if k in computed],
+              "exports_as_of": last.isoformat(),
+              "from_exports": sorted(k for k, *_ in pt["totals"] if k in computed)}
     if pt:
         totals = {k: v for k, _, v in pt["totals"]}
         checks = []
@@ -466,6 +506,7 @@ def build(inp):
             if key in totals and totals[key] != n:
                 warnings.append(f"platform-totals.json {key}={totals[key]} but {what}={n}")
         data["platform"] = {"as_of": pt.get("as_of", ""), "source": pt.get("source", ""),
+                            "exports_as_of": pt.get("exports_as_of", ""), "from_exports": pt.get("from_exports", []),
                             "totals": [{"key": k, "label": label, "value": v} for k, label, v in pt["totals"]]}
     else:
         data["platform"] = None
