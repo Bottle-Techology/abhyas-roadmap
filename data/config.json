@@ -1,0 +1,12 @@
+{
+  "timezone_offset_minutes": 345,
+  "week_starts_on": "Friday",
+  "live_class_min_minutes": 20,
+  "exclude_below_minutes": 5,
+  "live_class_min_attendees": 1,
+  "school_hours": { "start": "10:00", "end": "16:00" },
+  "school_days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  "test_account_domains": ["yopmail.com"],
+  "test_accounts": [],
+  "targets": { "weekly_classes": 20, "fy_municipalities": 20, "fy_label": "FY 2083–84" }
+}

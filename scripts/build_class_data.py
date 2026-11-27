@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+"""Build class-data.js for the Abhyas stakeholder dashboard.
+
+Reads the Abhyas app exports in data/private/ plus the lookup files in data/,
+classifies every session, and writes pre-aggregated KPIs to class-data.js
+(no teacher emails, no raw rows). Also prints and writes a reconciliation of
+manually logged class counts against the app counts.
+
+Usage:  python3 scripts/build_class_data.py
+Standard library only. Output is deterministic for the same inputs.
+"""
+import csv
+import datetime as dt
+import json
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+PRIVATE = os.path.join(DATA, "private")
+OUT_JS = os.path.join(ROOT, "class-data.js")
+OUT_RECON = os.path.join(DATA, "reconciliation.csv")
+
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+UNKNOWN = "Unknown"
+UNKNOWN_SCHOOL = "Unknown school"
+UNNAMED = "Unnamed teacher"
+DIMENSIONS = ["teacher", "school", "municipality", "subject", "grade", "topic"]
+
+
+class InputError(Exception):
+    pass
+
+
+# ── loading ──────────────────────────────────────────────────────────────────
+
+def read_csv(path, required, label, optional=False):
+    if not os.path.exists(path):
+        if optional:
+            return None
+        raise InputError(f"Missing input: {label} ({os.path.relpath(path, ROOT)})")
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        cols = set(reader.fieldnames or [])
+        missing = [c for c in required if c not in cols]
+        if missing:
+            raise InputError(f"{label} ({os.path.relpath(path, ROOT)}) is missing column(s): {', '.join(missing)}")
+        return list(reader)
+
+
+def load_inputs():
+    cfg_path = os.path.join(DATA, "config.json")
+    if not os.path.exists(cfg_path):
+        raise InputError("Missing input: config (data/config.json)")
+    with open(cfg_path, encoding="utf-8") as f:
+        cfg = json.load(f)
+    pt_path = os.path.join(DATA, "platform-totals.json")
+    platform = None
+    if os.path.exists(pt_path):
+        with open(pt_path, encoding="utf-8") as f:
+            platform = json.load(f)
+    return {
+        "config": cfg,
+        "platform": platform,
+        "users": read_csv(os.path.join(PRIVATE, "users.csv"), ["email"], "users export", optional=True),
+        "app_schools": read_csv(os.path.join(PRIVATE, "schools.csv"), ["school_name"], "app schools export",
+                                optional=True),
+        "sessions": read_csv(os.path.join(PRIVATE, "sessions.csv"),
+                             ["session_id", "teacher_email", "school_name", "subject",
+                              "started_at", "duration_minutes", "attendee_count"], "sessions export"),
+        "classes": read_csv(os.path.join(PRIVATE, "classes.csv"),
+                            ["class_name", "teacher", "school", "subject", "session_count", "created_date"],
+                            "classes export"),
+        "attendance": read_csv(os.path.join(PRIVATE, "attendance.csv"),
+                               ["session_date", "teacher", "avg_minutes_in_class", "smartboard_joins"],
+                               "attendance export", optional=True),
+        "teachers": read_csv(os.path.join(PRIVATE, "teachers.csv"), ["email", "display_name"], "teachers lookup"),
+        "schools": read_csv(os.path.join(DATA, "schools.csv"),
+                            ["name", "short_name", "municipality", "role", "status", "onboarded_on"], "schools lookup"),
+        "municipalities": read_csv(os.path.join(DATA, "municipalities.csv"),
+                                   ["name", "signed_on", "counts_toward_fy_target"], "municipalities lookup"),
+        "holidays": read_csv(os.path.join(DATA, "holidays.csv"), ["date", "name"], "holiday calendar"),
+        "manual": read_csv(os.path.join(DATA, "manual-weekly.csv"),
+                           ["period_start", "period_end", "manual_classes"], "manual counts", optional=True) or [],
+    }
+
+
+# ── rules ────────────────────────────────────────────────────────────────────
+
+def to_int(v, default=0):
+    try:
+        return int(float(v))
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_hhmm(s):
+    h, m = s.split(":")
+    return dt.time(int(h), int(m))
+
+
+def nepal_time(utc_text, offset_min):
+    t = dt.datetime.fromisoformat(utc_text.strip().replace("Z", "+00:00"))
+    if t.tzinfo is not None:
+        t = t.astimezone(dt.timezone.utc).replace(tzinfo=None)
+    return t + dt.timedelta(minutes=offset_min)
+
+
+def week_start(d, start_day):
+    return d - dt.timedelta(days=(d.weekday() - DAYS.index(start_day)) % 7)
+
+
+def is_test_account(email, cfg):
+    e = (email or "").strip().lower()
+    if e in {a.lower() for a in cfg.get("test_accounts", [])}:
+        return True
+    return any(e.endswith("@" + dom.lower()) for dom in cfg.get("test_account_domains", []))
+
+
+def day_type(d, holidays):
+    if d in holidays:
+        return "holiday"
+    if d.weekday() == 5:
+        return "saturday"
+    if d.weekday() == 6:
+        return "sunday"
+    return "weekday"
+
+
+def classify(duration, attendees, cfg):
+    if duration < cfg["exclude_below_minutes"]:
+        return "excluded"
+    if duration < cfg["live_class_min_minutes"]:
+        return "short"
+    if attendees < cfg.get("live_class_min_attendees", 1):
+        return "recorded_no_attendees"
+    return "live"
+
+
+def infer_mode(start, holidays, cfg):
+    school_day = DAYS[start.weekday()] in cfg["school_days"] and start.date() not in holidays
+    in_hours = parse_hhmm(cfg["school_hours"]["start"]) <= start.time() < parse_hhmm(cfg["school_hours"]["end"])
+    return "classroom" if school_day and in_hours else "home"
+
+
+GRADE_RE = re.compile(r"\b(?:class|grade)\s*[-:]?\s*(\d{1,2})\b", re.I)
+SEE_RE = re.compile(r"\bSEE\b")
+
+
+def grade_from_name(name):
+    m = GRADE_RE.search(name or "")
+    if m and 1 <= int(m.group(1)) <= 12:
+        return str(int(m.group(1)))
+    if SEE_RE.search(name or ""):
+        return "10"
+    return None
+
+
+def norm(s):
+    return (s or "").strip().lower()
+
+
+# ── build ────────────────────────────────────────────────────────────────────
+
+def build(inp):
+    cfg = inp["config"]
+    off = cfg.get("timezone_offset_minutes", 345)
+    wday = cfg.get("week_starts_on", "Friday")
+    holidays = {dt.date.fromisoformat(h["date"]): h["name"] for h in inp["holidays"] if h["date"].strip()}
+    warnings = []
+
+    names = {norm(t["email"]): t["display_name"].strip() for t in inp["teachers"]}
+    schools = {s["name"].strip(): s for s in inp["schools"]}
+
+    def school_info(name):
+        name = (name or "").strip()
+        if not name:
+            return UNKNOWN_SCHOOL, UNKNOWN
+        s = schools.get(name)
+        if not s:
+            warnings.append(f"School not in data/schools.csv: {name}")
+            return name, UNKNOWN
+        return s["short_name"].strip() or name, s["municipality"].strip() or UNKNOWN
+
+    # classes: index for linking, grade, scheduled vs held
+    class_by_id = {}
+    class_index = defaultdict(list)
+    sched = defaultdict(lambda: {"created": 0, "held": 0, "not_held": 0})
+    for c in inp["classes"]:
+        if is_test_account(c["teacher"], cfg):
+            continue
+        grade = (c.get("grade") or "").strip() or None
+        rec = {"topic": c["class_name"].strip() or UNKNOWN,
+               "grade": grade or grade_from_name(c["class_name"]),
+               "grade_recorded": bool(grade)}
+        if (c.get("class_id") or "").strip():
+            class_by_id[c["class_id"].strip()] = rec
+        if c["created_date"].strip():
+            cd = dt.date.fromisoformat(c["created_date"].strip()[:10])
+            if to_int(c["session_count"]) > 0:  # a class that never ran cannot be a session's class
+                class_index[(norm(c["teacher"]), norm(c["school"]), norm(c["subject"]), cd)].append(rec)
+            w = week_start(cd, wday).isoformat()
+            sched[w]["created"] += 1
+            if to_int(c["session_count"]) > 0:
+                sched[w]["held"] += 1
+            else:
+                sched[w]["not_held"] += 1
+
+    # sessions
+    seen = set()
+    rows = []
+    any_recorded_mode = False
+    any_receiver = False
+    for s in inp["sessions"]:
+        sid = s["session_id"].strip()
+        if not sid or sid in seen:
+            continue
+        seen.add(sid)
+        if is_test_account(s["teacher_email"], cfg):
+            continue
+        start = nepal_time(s["started_at"], off)
+        d = start.date()
+        kind = classify(to_int(s["duration_minutes"]), to_int(s["attendee_count"]), cfg)
+        if kind == "excluded":
+            continue
+        rec_mode = norm(s.get("class_mode"))
+        if rec_mode in ("classroom", "home"):
+            mode, any_recorded_mode = rec_mode, True
+        else:
+            mode = infer_mode(start, holidays, cfg)
+        if (s.get("receiver_schools") or "").strip():
+            any_receiver = True
+        link = None
+        if (s.get("class_id") or "").strip():
+            link = class_by_id.get(s["class_id"].strip())
+        else:
+            cands = class_index.get((norm(s["teacher_email"]), norm(s["school_name"]), norm(s["subject"]), d), [])
+            if len(cands) == 1:
+                link = cands[0]
+        school, muni = school_info(s["school_name"])
+        rows.append({
+            "date": d,
+            "week": week_start(d, wday).isoformat(),
+            "kind": kind,
+            "attendees": to_int(s["attendee_count"]),
+            "day_type": day_type(d, holidays),
+            "mode": mode,
+            "teacher_key": norm(s["teacher_email"]),
+            "teacher": names.get(norm(s["teacher_email"])) or UNNAMED,
+            "school": school,
+            "municipality": muni,
+            "subject": s["subject"].strip() or UNKNOWN,
+            "grade": (link or {}).get("grade") or UNKNOWN,
+            "topic": (link or {}).get("topic") or UNKNOWN,
+        })
+    if not rows:
+        raise InputError("The sessions export has no usable sessions.")
+
+    first = min(r["date"] for r in rows)
+    last = max(r["date"] for r in rows)
+    weeks = []
+    w = week_start(first, wday)
+    while w <= last:
+        weeks.append(w)
+        w += dt.timedelta(days=7)
+
+    def blank_week(ws):
+        return {"start": ws.isoformat(), "end": (ws + dt.timedelta(days=6)).isoformat(),
+                "live": 0, "short": 0, "recorded_no_attendees": 0, "attendees": 0,
+                "day_type": {"weekday": 0, "saturday": 0, "sunday": 0, "holiday": 0},
+                "mode": {"classroom": 0, "home": 0},
+                "new_teachers": 0, "by": {k: Counter() for k in DIMENSIONS}}
+
+    wk = {ws.isoformat(): blank_week(ws) for ws in weeks}
+    overall = {k: Counter() for k in DIMENSIONS}
+    teacher_first_week = {}
+    for r in sorted(rows, key=lambda r: (r["date"], r["teacher_key"])):
+        b = wk[r["week"]]
+        if r["kind"] != "live":
+            b[r["kind"]] += 1
+            continue
+        b["live"] += 1
+        b["attendees"] += r["attendees"]
+        b["day_type"][r["day_type"]] += 1
+        b["mode"][r["mode"]] += 1
+        for k in DIMENSIONS:
+            b["by"][k][r[k]] += 1
+            overall[k][r[k]] += 1
+        teacher_first_week.setdefault(r["teacher_key"], r["week"])
+    for wkey in teacher_first_week.values():
+        wk[wkey]["new_teachers"] += 1
+
+    # onboarding history (schools + municipalities)
+    def onboarded(s, upto):
+        return (s["status"].strip() in ("active", "onboarded") and s["onboarded_on"].strip()
+                and dt.date.fromisoformat(s["onboarded_on"].strip()) <= upto)
+
+    def signed(m, upto):
+        return m["signed_on"].strip() and dt.date.fromisoformat(m["signed_on"].strip()) <= upto
+
+    cum = 0
+    for ws in weeks:
+        b = wk[ws.isoformat()]
+        end = ws + dt.timedelta(days=6)
+        cum += b["live"]
+        b["cumulative_live"] = cum
+        b["schools_onboarded"] = sum(1 for s in inp["schools"] if onboarded(s, end))
+        b["municipalities"] = sum(1 for m in inp["municipalities"] if signed(m, end))
+        b["by"] = {k: dict(sorted(v.items())) for k, v in b["by"].items()}
+
+    # attendance export extras (optional)
+    att = None
+    if inp["attendance"] is not None:
+        mins = [to_int(a["avg_minutes_in_class"], None) for a in inp["attendance"]
+                if not is_test_account(a["teacher"], cfg)]
+        mins = [m for m in mins if m]
+        att = {"rows": len(inp["attendance"]),
+               "avg_minutes_in_class": round(sum(mins) / len(mins), 1) if mins else None,
+               "sessions_with_smartboard_joins": sum(1 for a in inp["attendance"]
+                                                     if to_int(a["smartboard_joins"]) > 0)}
+
+    active_schools = [s for s in inp["schools"] if s["status"].strip() in ("active", "onboarded")]
+    roles = Counter(s["role"].strip() for s in active_schools)
+    live_total = sum(b["live"] for b in wk.values())
+
+    data = {
+        "meta": {
+            "refreshed": last.isoformat(),
+            "first_session": first.isoformat(),
+            "last_session": last.isoformat(),
+            "week_starts_on": wday,
+            "rules": {
+                "live_class_min_minutes": cfg["live_class_min_minutes"],
+                "exclude_below_minutes": cfg["exclude_below_minutes"],
+                "school_hours": cfg["school_hours"],
+                "school_days": cfg["school_days"],
+            },
+            "mode_estimated": not any_recorded_mode,
+            "grade_estimated": not any(c.get("grade_recorded") for v in class_index.values() for c in v),
+            "receiver_recorded": any_receiver,
+            "targets": cfg.get("targets", {}),
+        },
+        "totals": {
+            "live": live_total,
+            "short": sum(b["short"] for b in wk.values()),
+            "recorded_no_attendees": sum(b["recorded_no_attendees"] for b in wk.values()),
+            "attendees": sum(b["attendees"] for b in wk.values()),
+            "teachers": len(teacher_first_week),
+            "day_type": {k: sum(b["day_type"][k] for b in wk.values()) for k in ("weekday", "saturday", "sunday", "holiday")},
+            "mode": {k: sum(b["mode"][k] for b in wk.values()) for k in ("classroom", "home")},
+            "by": {k: dict(sorted(v.items())) for k, v in overall.items()},
+        },
+        "weeks": [wk[ws.isoformat()] for ws in weeks],
+        "scheduled": [{"week": k, **v} for k, v in sorted(sched.items())],
+        "schools": {
+            "onboarded": len([s for s in active_schools if s["onboarded_on"].strip()]),
+            "streamers": roles.get("streamer", 0),
+            "receivers": roles.get("receiver", 0),
+            "local": roles.get("local", 0),
+            "list": [{"name": s["short_name"].strip(), "municipality": s["municipality"].strip(),
+                      "role": s["role"].strip(), "status": s["status"].strip(),
+                      "onboarded_on": s["onboarded_on"].strip()} for s in inp["schools"]],
+        },
+        "municipalities": {
+            "signed": len([m for m in inp["municipalities"] if m["signed_on"].strip()]),
+            "fy_signed": len([m for m in inp["municipalities"] if m["signed_on"].strip()
+                              and m["counts_toward_fy_target"].strip().lower() in ("yes", "true", "1")]),
+            "list": [{"name": m["name"].strip(), "signed_on": m["signed_on"].strip(),
+                      "fy": m["counts_toward_fy_target"].strip().lower() in ("yes", "true", "1")}
+                     for m in inp["municipalities"]],
+        },
+        "attendance_export": att,
+    }
+
+    # platform totals (admin panel figures) + cross-check against exports
+    pt = inp.get("platform")
+    if pt:
+        totals = {k: v for k, _, v in pt["totals"]}
+        checks = []
+        if inp.get("users") is not None:
+            checks.append(("total_teachers", len(inp["users"]), "users.csv rows"))
+        if inp.get("app_schools") is not None:
+            checks.append(("total_schools", len(inp["app_schools"]), "schools.csv rows"))
+        checks.append(("total_classes", len(inp["classes"]), "classes.csv rows"))
+        for key, n, what in checks:
+            if key in totals and totals[key] != n:
+                warnings.append(f"platform-totals.json {key}={totals[key]} but {what}={n}")
+        data["platform"] = {"as_of": pt.get("as_of", ""), "source": pt.get("source", ""),
+                            "totals": [{"key": k, "label": label, "value": v} for k, label, v in pt["totals"]]}
+    else:
+        data["platform"] = None
+
+    # reconciliation
+    live_by_date = Counter(r["date"] for r in rows if r["kind"] == "live")
+    recon = []
+    for m in inp["manual"]:
+        a, b = dt.date.fromisoformat(m["period_start"]), dt.date.fromisoformat(m["period_end"])
+        app = sum(n for d, n in live_by_date.items() if a <= d <= b)
+        man = to_int(m["manual_classes"])
+        recon.append({"period_start": a.isoformat(), "period_end": b.isoformat(),
+                      "manual": man, "app_live": app, "difference": man - app})
+    data["reconciliation"] = recon
+    return data, recon, sorted(set(warnings))
+
+
+def main():
+    try:
+        inp = load_inputs()
+        data, recon, warnings = build(inp)
+    except (InputError, ValueError, KeyError) as e:
+        print(f"ERROR: {e}\nclass-data.js was not changed.", file=sys.stderr)
+        return 1
+
+    body = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    if "@" in body:
+        print("ERROR: output contains '@' (possible email address). class-data.js was not changed.", file=sys.stderr)
+        return 1
+    js = ("// Generated by scripts/build_class_data.py. Do not edit by hand.\n"
+          f"window.CLASS_DATA = {body};\n")
+    tmp = OUT_JS + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(js)
+    os.replace(tmp, OUT_JS)
+
+    with open(OUT_RECON, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["period_start", "period_end", "manual", "app_live", "difference"],
+                           lineterminator="\n")
+        w.writeheader()
+        w.writerows(recon)
+
+    t = data["totals"]
+    print(f"class-data.js written: {t['live']} live classes, {t['short']} short, "
+          f"{t['recorded_no_attendees']} recorded without attendees, sessions {data['meta']['first_session']} "
+          f"to {data['meta']['last_session']}")
+    print("\nReconciliation (manual vs app live classes):")
+    print(f"  {'period':25} {'manual':>6} {'app':>5} {'diff':>5}")
+    for r in recon:
+        print(f"  {r['period_start'] + ' to ' + r['period_end']:25} {r['manual']:>6} {r['app_live']:>5} {r['difference']:>5}")
+    for wmsg in warnings:
+        print(f"WARNING: {wmsg}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

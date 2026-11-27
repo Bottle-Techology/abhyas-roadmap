@@ -1,0 +1,18 @@
+{
+  "as_of": "2026-11-27",
+  "source": "Abhyas admin panel",
+  "totals": [
+    ["total_teachers", "Total teachers", 172],
+    ["verified_teachers", "Verified teachers", 119],
+    ["total_students", "Total students", 720],
+    ["total_schools", "Total schools", 16],
+    ["pending_schools", "Pending schools", 0],
+    ["total_municipalities", "Total municipalities", 6],
+    ["total_classes", "Total classes", 521],
+    ["live_classes", "Live now", 1],
+    ["finished_classes", "Finished classes", 437],
+    ["canceled_classes", "Canceled classes", 64],
+    ["total_recommendations", "Recommendations", 20],
+    ["open_reports", "Open reports", 0]
+  ]
+}

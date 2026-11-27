@@ -1,1 +1,4 @@
 .DS_Store
+
+# Private class data (contains teacher emails)
+data/private/
