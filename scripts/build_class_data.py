@@ -513,10 +513,6 @@ def build(inp):
         computed.update({"total_classes": len(inp["classes"]), "finished_classes": st.get("finished", 0),
                          "canceled_classes": st.get("canceled", 0) + st.get("cancelled", 0)})
     if pt and computed:
-        panel = {k: v for k, _, v in pt["totals"]}
-        for k, v in computed.items():
-            if k in panel and panel[k] != v:
-                print(f"note: {k} {panel[k]} (admin panel {pt.get('as_of', '')}) -> {v} (app exports)")
         # only totals counted from the exports are shown (decided Nov 27, 2026)
         pt = {**pt, "totals": [[k, label, computed[k]] for k, label, _ in pt["totals"] if k in computed],
               "exports_as_of": last.isoformat(),
