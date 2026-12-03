@@ -1842,36 +1842,49 @@ a.nav-item{color:inherit}
   <!-- ═══ PRODUCT ROADMAP ═══ -->
   <div class="page" id="page-product">
     <div class="section-head"><h2 class="section-title">Product roadmap</h2><div class="section-line"></div></div>
-    <div class="freshness">Status as of the Nov 6, 2026 product review (Bottle portfolio). Owner: Suman · team: Ajay, Rahul, Pranuj, Shreya, Dhakal, Suraj.</div>
-    <div class="info-box info-amber"><strong>In one line:</strong> the smartboard app is stable again (fixed on the Nov 6 deadline), and the next release (Classroom, Homework and Live Tuition) is built and waiting on testing and a video-class upgrade, targeted for Nov 20.</div>
+    <div class="freshness">Status as of Dec 3, 2026 (final Abhyas product roadmap). Owner: Suman · team: Ajay, Rahul, Pranuj, Shreya, Dhakal, Suraj.</div>
+    <div class="info-box info-amber"><strong>In one line:</strong> one Abhyas platform with two modalities: <strong>public</strong> (government schools through municipalities) and <strong>private</strong> (paying institutions such as SchEMS, Khwopa and universities). They meet in a shared public catalog, where anything marked public is open to every Abhyas user. Lean approach: pilot with SchEMS and Khwopa, then expand to IOE, KU, KUSOM, TU and others. Priority 1 targets the end of December 2026.</div>
 
     <div class="roadmap">
       <div class="rm-col"><h4>✅ Done</h4>
         <div class="rm-item done"><b>Smartboard app</b><p>Native app for classroom smartboards. Live since Aug 1; crashes at Khagendra and Adarsha Kanya fixed by Nov 6.</p><div class="meta">100% · Ajay</div></div>
         <div class="rm-item done"><b>V2 platform revamp</b><p>New version of the whole platform: municipality, school, teacher and student panels, classes, notifications. Released Sep 23.</p><div class="meta">99% · 1 item on hold · Suman</div></div>
       </div>
-      <div class="rm-col"><h4>🔨 Now</h4>
-        <div class="rm-item"><b>Classroom, Homework and Live Tuition</b><p>Class rosters and schedules, homework, paid live tuition and basic exams. Development complete; testing and the video-class (BigBlueButton v4) upgrade remain.</p><div class="meta">Target Nov 20 · status as of Nov 6</div></div>
+      <div class="rm-col"><h4>🔨 Now · Priority 1</h4>
+        <div class="rm-item"><b>Public–private modality</b><p>Institution accounts created by Abhyas, a locality tag, and municipalities see only private institutions' names and count. Classes can be public, private or invite-only, with modules switched on per plan.</p><div class="meta">Target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Private entity dashboard</b><p>Teacher onboarding, a student approval queue, CSV bulk import, and assigning students to classes and teachers to subjects.</p><div class="meta">Target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Class and subject management</b><p>Private: programmes, semesters, classes or sections, and subjects. Public: several classrooms per grade (8A, 8B, 8C) with a class teacher each.</p><div class="meta">Target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Teacher profile</b><p>Public (listed across Abhyas) or private (visible only inside the institution). The institution sets the default.</p><div class="meta">Target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Course library</b><p>Course, subject and lesson structure, protected streaming, access rules, watched or not watched, and recordings published into courses.</p><div class="meta">Target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Student mobile app (React Native)</b><p>Sign up, join live classes, watch recordings and courses.</p><div class="meta">Target end of Dec 2026</div></div>
       </div>
-      <div class="rm-col"><h4>⏭ Next</h4>
-        <div class="rm-item next"><b>What municipalities are asking for</b><p>Godawari will adopt only with: a monitoring dashboard (student and teacher attendance), teacher lesson guidelines, exams and evaluation, and school performance profiles.</p><div class="meta">Unlocks Godawari and similar municipalities</div></div>
-        <div class="rm-item next"><b>Data for this dashboard</b><p>Still needed: class mode (smartboard or home) and which receiver schools joined each session. Grade, class ID, teacher name and per-session smartboard joins arrived in the Nov 27, 2026 exports.</p><div class="meta">Needed for the grade, mode and receiver KPIs</div></div>
-        <div class="rm-item next"><b>Dedicated Abhyas developer</b><p>Role still open. Further releases and support depend on this hire.</p><div class="meta">Risk: high</div></div>
+      <div class="rm-col"><h4>⏭ Next · Priority 2</h4>
+        <div class="rm-item next"><b>Payments</b><p>QR checkout, then Khalti and eSewa, with access checked automatically and receipts.</p><div class="meta">Priority 2</div></div>
+        <div class="rm-item next"><b>Paid live tuition</b><p>Paid classes and series, a revenue share, verified teachers only, and monthly payouts. Replaces the NPR 500-per-class model.</p><div class="meta">Priority 2</div></div>
+        <div class="rm-item next"><b>Smartboard hardening</b><p>Field test in schools and fix the issues found.</p><div class="meta">Priority 2</div></div>
+        <div class="rm-item next"><b>Classroom join and attendance</b><p>Smartboards paired to sections, one-tap join, a separate teacher code, and attendance reports.</p><div class="meta">Priority 2</div></div>
       </div>
-      <div class="rm-col"><h4>🔭 Later</h4>
-        <div class="rm-item later"><b>Monthly releases R3–R10</b><p>Dec 2026 – Jul 2027. Direction: AI features for teachers and students, and live tutoring assist. Scope not defined yet.</p><div class="meta">Low confidence</div></div>
+      <div class="rm-col"><h4>🔭 Then · Priority 3, and later</h4>
+        <div class="rm-item later"><b>Homework</b><p>Assign, submit, auto-grade objective questions, and manual marking for written answers.</p><div class="meta">Priority 3</div></div>
+        <div class="rm-item later"><b>AI features</b><p>For teachers: titles, outlines, slides, questions and translation. For live classes: summaries, chapter markers, quick quizzes and a doubt collector.</p><div class="meta">Priority 3</div></div>
+        <div class="rm-item later"><b>Public catalog</b><p>Public content from institutions, attributed, reviewed by Abhyas, plus a reach report.</p><div class="meta">Priority 3</div></div>
+        <div class="rm-item later"><b>Later</b><p>Paid public content and online billing for institutions · teacher mobile app · 3D model viewer pilot with Khwopa · Khwopa hackathon (NPR 150,000), then university outreach · AI student helper and live captions · private classes for government schools, if requested · municipality-sponsored seats in institution courses.</p><div class="meta">Not scheduled</div></div>
       </div>
     </div>
 
+    <div class="info-box info-blue" style="margin-top:8px"><strong>Teacher pay transition:</strong> NPR 500 per class → paid-class revenue share → a blend with donor funding → self-sustaining.</div>
+
     <div class="grid-2" style="margin-top:8px">
       <div class="panel">
-        <h3>Risks</h3>
+        <h3>Guardrails and open decisions</h3>
         <div class="tbl-wrap"><table class="tbl">
-          <tr><th>Risk</th><th>Level</th></tr>
-          <tr><td>Q1 sales missed: 1 municipality signed against the target; Q2 target at risk</td><td><span class="pill pill-red">High</span></td></tr>
-          <tr><td>Further releases depend on the dedicated Abhyas developer hire</td><td><span class="pill pill-red">High</span></td></tr>
-          <tr><td>Features testing and BigBlueButton v4 upgrade must land by Nov 20</td><td><span class="pill pill-amber">Medium</span></td></tr>
-          <tr><td>Municipality onboarding depends on new hires</td><td><span class="pill pill-amber">Medium</span></td></tr>
+          <tr><th>Item</th><th>Type</th></tr>
+          <tr><td>Parent consent and payment flow before selling to students under 18</td><td><span class="pill pill-red">Guardrail</span></td></tr>
+          <tr><td>SchEMS content rights agreement before any paid or public use</td><td><span class="pill pill-red">Guardrail</span></td></tr>
+          <tr><td>Data leaving Nepal through AI services and analytics</td><td><span class="pill pill-red">Guardrail</span></td></tr>
+          <tr><td>Institution plan pricing</td><td><span class="pill pill-amber">Open decision</span></td></tr>
+          <tr><td>Khwopa classes public or private, plus hackathon funding and IP</td><td><span class="pill pill-amber">Open decision</span></td></tr>
+          <tr><td>Team capacity to finish Priority 1 in December</td><td><span class="pill pill-amber">Open decision</span></td></tr>
         </table></div>
       </div>
       <div class="panel">
@@ -1880,10 +1893,12 @@ a.nav-item{color:inherit}
           <tr><th>Release</th><th>Window</th><th>Status</th></tr>
           <tr><td>Smartboard app</td><td>Jul 15 – Aug 1, 2026</td><td><span class="pill pill-green">Live · fixed Nov 6</span></td></tr>
           <tr><td>R1 · V2 revamp</td><td>Aug 17 – Sep 23, 2026</td><td><span class="pill pill-green">Live</span></td></tr>
-          <tr><td>R2 · Classroom, Homework, Live Tuition</td><td>to Nov 20, 2026</td><td><span class="pill pill-blue">Testing</span></td></tr>
-          <tr><td>R3–R10 · monthly releases</td><td>Dec 2026 – Jul 2027</td><td><span class="pill pill-gray">Not scoped</span></td></tr>
+          <tr><td>R2 · Classroom, Homework, Live Tuition</td><td>was due Nov 20, 2026</td><td><span class="pill pill-gray">Rescoped Dec 3 into Priorities 1–3</span></td></tr>
+          <tr><td>Priority 1 · public–private modality, dashboards, course library, student app</td><td>to end of Dec 2026</td><td><span class="pill pill-blue">Planned</span></td></tr>
+          <tr><td>Priority 2 · payments, paid tuition, smartboard, attendance</td><td>after Priority 1</td><td><span class="pill pill-gray">No date yet</span></td></tr>
+          <tr><td>Priority 3 · homework, AI, public catalog</td><td>after Priority 2</td><td><span class="pill pill-gray">No date yet</span></td></tr>
         </table></div>
-        <div class="hint">Full detail (epics, Redmine progress, municipality requirements) is in the old Product page, in <a href="#archive">Archive</a>.</div>
+        <div class="hint">Earlier product detail (epics, Redmine progress, municipality requirements) is in the old Product page, in <a href="#archive">Archive</a>.</div>
       </div>
     </div>
   </div>
