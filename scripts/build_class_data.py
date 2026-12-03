@@ -132,6 +132,22 @@ def normalise(inp):
             "total_students": types.get("student", 0),
             "total_municipalities": types.get("municipality admin", 0),
         }
+        # record lists behind the clickable platform totals (no emails, no student names)
+        def tr(u):
+            return [u.get("name", "").strip() or "Unnamed teacher", u.get("school", "").strip(),
+                    u.get("municipality", "").strip(), u.get("teacher_type", "").strip(),
+                    u.get("teacher_verification", "").strip(), u.get("joined_date", "").strip()[:10],
+                    to_int(u.get("classes_created"))]
+        tcols = ["Name", "School", "Municipality", "Type", "Verification", "Joined", "Classes created"]
+        inp["user_lists"] = {
+            "total_teachers": {"columns": tcols, "rows": [tr(u) for u in teachers]},
+            "verified_teachers": {"columns": tcols, "rows": [tr(u) for u in teachers
+                                  if u.get("teacher_verification", "").strip().lower() == "verified"]},
+            "total_municipalities": {"columns": ["Municipality", "District", "Account created"],
+                                     "rows": [[u.get("municipality", "").strip(), u.get("district", "").strip(),
+                                               u.get("joined_date", "").strip()[:10]] for u in inp["users"]
+                                              if u["user_type"].strip().lower() == "municipality admin"]},
+        }
         inp["users"] = teachers
     return inp
 
@@ -214,6 +230,29 @@ def norm(s):
 
 
 # ── build ────────────────────────────────────────────────────────────────────
+
+def platform_lists(inp):
+    """Rows behind each clickable platform total. Students are deliberately not listed (minors' names)."""
+    lists = dict(inp.get("user_lists") or {})
+    if inp.get("app_schools"):
+        admin = inp.get("school_account_dates") or {}
+        lists["total_schools"] = {
+            "columns": ["School", "Municipality", "Teachers", "Sessions", "Last session", "Account created", "Active"],
+            "rows": [[s["school_name"].strip(), s.get("municipality", "").strip(), to_int(s.get("teacher_count")),
+                      to_int(s.get("session_count")), (s.get("last_session_date") or "").strip()[:10],
+                      admin.get(s["school_name"].strip(), ""),
+                      "yes" if (s.get("is_active") or "").strip().lower() in ("true", "1", "yes") else "no"]
+                     for s in inp["app_schools"]]}
+    if inp["classes"] and "status" in inp["classes"][0]:
+        ccols = ["Class", "Teacher", "School", "Subject", "Grade", "Sessions held", "Created"]
+        for key, statuses in (("finished_classes", ("finished",)), ("canceled_classes", ("canceled", "cancelled"))):
+            rows = [[c.get("class_name", "").strip(), (c.get("teacher_name") or "").strip() or "Unnamed teacher",
+                     c.get("school", "").strip(), c.get("subject", "").strip(), c.get("grade", ""),
+                     to_int(c.get("sessions_held")), c.get("created_date", "").strip()[:10]]
+                    for c in inp["classes"] if c["status"].strip().lower() in statuses]
+            lists[key] = {"columns": ccols, "rows": sorted(rows, key=lambda r: r[6], reverse=True)}
+    return lists
+
 
 def build(inp):
     cfg = inp["config"]
@@ -530,7 +569,8 @@ def build(inp):
                 warnings.append(f"platform-totals.json {key}={totals[key]} but {what}={n}")
         data["platform"] = {"as_of": pt.get("as_of", ""), "source": pt.get("source", ""),
                             "exports_as_of": pt.get("exports_as_of", ""), "from_exports": pt.get("from_exports", []),
-                            "totals": [{"key": k, "label": label, "value": v} for k, label, v in pt["totals"]]}
+                            "totals": [{"key": k, "label": label, "value": v} for k, label, v in pt["totals"]],
+                            "lists": {k: v for k, v in platform_lists(inp).items() if k in totals}}
     else:
         data["platform"] = None
 

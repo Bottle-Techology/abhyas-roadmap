@@ -308,6 +308,18 @@ a.nav-item{color:inherit}
 .chart-box{position:relative;height:260px}
 .mini{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--surface)}
 .mini .kpi-val{font-size:22px}
+.mini.clickable{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.mini.clickable:hover{border-color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mini.clickable:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mini.clickable.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mini .mini-more{font-size:11px;color:var(--text3);margin-top:2px}
+.plist{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.plist-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.plist-head h4{margin:0;font-size:14px;color:var(--navy)}
+.plist-head input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;min-width:220px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:12px;color:var(--text3)}
+.pager button{font:inherit;font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
 .est{display:inline-block;font-family:var(--font-mono);font-size:9px;background:var(--amber-pale);color:#92400E;border:1px solid #FDE68A;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.04em}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .controls select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--border2);border-radius:6px;background:#fff;color:var(--text)}
@@ -453,6 +465,7 @@ a.nav-item{color:inherit}
       <h3>Platform totals</h3>
       <div class="hint" id="platform-hint"></div>
       <div class="platform-grid" id="platform"></div>
+      <div class="plist" id="platform-list" style="display:none"></div>
     </div>
 
     <div class="grid-2">
@@ -1995,9 +2008,42 @@ route();
     var fe=D.platform.from_exports||[], others=D.platform.totals.filter(function(t){return fe.indexOf(t.key)<0;}).map(function(t){return t.label.toLowerCase();});
     document.getElementById('platform-hint').textContent='Everything recorded in the app'+(fe.length?', counted from the app exports of '+fd(D.platform.exports_as_of,true)+(others.length?' ('+others.join(' and ')+' from the '+(D.platform.source||'admin panel')+' as of '+fd(D.platform.as_of,true)+')':''):', from the '+(D.platform.source||'admin panel')+' as of '+fd(D.platform.as_of,true))+
       '. These are raw app counts (every class created, every account); the scorecard above counts classes held (finished sessions of 5+ minutes).';
-    document.getElementById('platform').innerHTML=D.platform.totals.map(function(t){
-      return '<div class="mini"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div></div>';
+    var PL=D.platform.lists||{}, pgrid=document.getElementById('platform'), plist=document.getElementById('platform-list');
+    var PS=20, cur=null, page=0, q='';
+    pgrid.innerHTML=D.platform.totals.map(function(t){
+      return PL[t.key]?'<div class="mini clickable" role="button" tabindex="0" aria-expanded="false" data-key="'+esc(t.key)+'"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div><div class="mini-more">View list</div></div>'
+        :'<div class="mini"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div></div>';
     }).join('');
+    function cell(v,c){if(v==null||v==='')return '—';return /^(Joined|Created|Account created|Last session)$/.test(c)&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fd(v,true):esc(v);}
+    function drawList(){
+      var L=PL[cur], label=D.platform.totals.filter(function(t){return t.key===cur;})[0].label;
+      var ql=q.toLowerCase(), rows=ql?L.rows.filter(function(r){return r.join(' ').toLowerCase().indexOf(ql)>=0;}):L.rows;
+      var pages=Math.max(1,Math.ceil(rows.length/PS)); if(page>=pages)page=pages-1;
+      var slice=rows.slice(page*PS,page*PS+PS), nc=L.columns.map(function(c,i){return typeof L.rows[0]!=='undefined'&&typeof L.rows[0][i]==='number';});
+      plist.querySelector('tbody').innerHTML=slice.length?slice.map(function(r){return '<tr>'+r.map(function(v,i){return '<td'+(nc[i]?' class="n"':'')+'>'+cell(v,L.columns[i])+'</td>';}).join('')+'</tr>';}).join('')
+        :'<tr><td colspan="'+L.columns.length+'">No matches</td></tr>';
+      plist.querySelector('.pager span').textContent=rows.length?(page*PS+1)+'–'+(page*PS+slice.length)+' of '+num(rows.length):'0 of '+num(L.rows.length);
+      plist.querySelector('[data-p="prev"]').disabled=page===0;
+      plist.querySelector('[data-p="next"]').disabled=page>=pages-1;
+      plist.querySelector('h4').textContent=label+' ('+num(L.rows.length)+')';
+    }
+    function openList(key){
+      var tiles=pgrid.querySelectorAll('.mini.clickable');
+      if(cur===key){cur=null;plist.style.display='none';}
+      else{
+        cur=key;page=0;q='';var L=PL[key],nc=L.columns.map(function(c,i){return L.rows.length&&typeof L.rows[0][i]==='number';});
+        plist.innerHTML='<div class="plist-head"><h4></h4><input type="search" placeholder="Search this list" aria-label="Search this list"></div>'+
+          '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+L.columns.map(function(c,i){return '<th'+(nc[i]?' class="n"':'')+'>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody></tbody></table></div>'+
+          '<div class="pager"><button type="button" data-p="prev">Previous</button><span></span><button type="button" data-p="next">Next</button></div>';
+        plist.querySelector('input').addEventListener('input',function(e){q=e.target.value;page=0;drawList();});
+        plist.querySelector('[data-p="prev"]').addEventListener('click',function(){page--;drawList();});
+        plist.querySelector('[data-p="next"]').addEventListener('click',function(){page++;drawList();});
+        plist.style.display='';drawList();
+      }
+      for(var i=0;i<tiles.length;i++){var on=tiles[i].getAttribute('data-key')===cur;tiles[i].classList.toggle('active',on);tiles[i].setAttribute('aria-expanded',on?'true':'false');}
+    }
+    pgrid.addEventListener('click',function(e){var t=e.target.closest('.mini.clickable');if(t)openList(t.getAttribute('data-key'));});
+    pgrid.addEventListener('keydown',function(e){var t=e.target.closest('.mini.clickable');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openList(t.getAttribute('data-key'));}});
   }
 
   function minis(el,items){document.getElementById(el).innerHTML=items.map(function(i){return '<div class="mini"><div class="kpi-label">'+i[0]+'</div><div class="kpi-val">'+i[1]+'</div>'+(i[2]?'<div class="kpi-sub">'+i[2]+'</div>':'')+'</div>';}).join('');}
