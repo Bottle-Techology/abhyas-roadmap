@@ -567,6 +567,12 @@ def build(inp):
         st = Counter(c["status"].strip().lower() for c in inp["classes"])
         computed.update({"total_classes": len(inp["classes"]), "finished_classes": st.get("finished", 0),
                          "canceled_classes": st.get("canceled", 0) + st.get("cancelled", 0)})
+        # a class's end date (its last scheduled day; created date if missing) dates it for "+N this week"
+        def cd(c):
+            d = ((c.get("end_date") or "").strip() or (c.get("created_date") or "").strip())[:10]
+            return dt.date.fromisoformat(d) if d else None
+        for key, statuses in (("finished_classes", ("finished",)), ("canceled_classes", ("canceled", "cancelled"))):
+            count_dates[key] = [cd(c) for c in inp["classes"] if c["status"].strip().lower() in statuses]
     if pt and computed:
         # only totals counted from the exports are shown (decided Nov 27, 2026)
         pt = {**pt, "totals": [[k, label, computed[k]] for k, label, _ in pt["totals"] if k in computed],
