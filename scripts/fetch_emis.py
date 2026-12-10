@@ -95,9 +95,11 @@ def main():
     munis_in = read_csv("emis-municipalities.csv")
 
     print("Fetching EMIS school list (code -> id)…")
-    gis = get("getAllOrganizationsForSchoolGIS")
+    # getAllOrganizationsForSchoolGIS was removed from EMIS (404 since Dec 2026);
+    # getIEMISOrganizations gives the same "code-name" + id list
+    orgs = get("getIEMISOrganizations")
     by_code = {}
-    for o in gis:
+    for o in orgs:
         code = (o.get("name") or "").split("-", 1)[0].strip()
         if code:
             by_code[code] = o["id"]
