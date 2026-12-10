@@ -334,7 +334,7 @@ a.nav-item{color:inherit}
 .bar-cell{width:40%}
 .hbar{height:8px;background:var(--accent);border-radius:4px;min-width:2px}
 .freshness{font-size:12px;color:var(--text3);margin:-6px 0 16px}
-.board{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
 .col{background:var(--surface3);border-radius:10px;padding:10px;min-width:180px}
 .col h4{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:8px;display:flex;justify-content:space-between}
 .card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px}
@@ -543,20 +543,118 @@ a.nav-item{color:inherit}
 
   <!-- ═══ TEACHER PAYMENTS (from index-old.html) ═══ -->
   <div class="page" id="page-incentive-payment">
-    <div class="section-head"><h2 class="section-title">Monthly Payment to Teachers</h2><div class="section-line"></div><span class="section-tag">By month · latest: Kartik 2083 (full month)</span></div>
+    <div class="section-head"><h2 class="section-title">Monthly Payment to Teachers</h2><div class="section-line"></div><span class="section-tag">By month · latest: Mangsir 2083 (month to date)</span></div>
 
     <style>
       .pay-month-tab{font-family:var(--font-mono);font-size:12px;padding:7px 16px;border-radius:8px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;cursor:pointer}
       .pay-month-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
     </style>
     <div style="display:flex;gap:8px;margin-bottom:16px">
-      <button type="button" class="pay-month-tab active" id="pay-tab-kartik" onclick="showPayMonth('kartik',this)">Kartik 2083</button>
+      <button type="button" class="pay-month-tab active" id="pay-tab-mangsir" onclick="showPayMonth('mangsir',this)">Mangsir 2083</button>
+      <button type="button" class="pay-month-tab" id="pay-tab-kartik" onclick="showPayMonth('kartik',this)">Kartik 2083</button>
       <button type="button" class="pay-month-tab" id="pay-tab-ashoj" onclick="showPayMonth('ashoj',this)">Ashoj 2083</button>
       <button type="button" class="pay-month-tab" id="pay-tab-bhadra" onclick="showPayMonth('bhadra',this)">Bhadra 2083</button>
       <button type="button" class="pay-month-tab" id="pay-tab-shrawan" onclick="showPayMonth('shrawan',this)">Shrawan 2083</button>
     </div>
 
-    <div id="pay-month-kartik" class="pay-month-panel">
+    <!-- MANGSIR-START (generated from app exports; regenerate, do not hand-edit numbers) -->
+    <div id="pay-month-mangsir" class="pay-month-panel">
+      <div class="info-box info-amber"><strong>⏳ Status: Month running</strong> · <strong>month to date, Mangsir 1 (Nov 17) to Dec 10, 2026</strong> · 6 teachers at 3 schools held <strong>60 classes in the Abhyas app</strong>. Payable classes and amounts are <strong>pending</strong>: they come from the team's monthly payment sheet once the month closes. Expected payment date: <strong>TBD</strong>.</div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:16px;text-align:center">
+          <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:#1E40AF">6</div>
+          <div style="font-size:12px;color:#1E40AF;font-weight:600;margin-top:4px">Teachers who taught</div>
+          <div style="font-size:11px;color:#64748B;margin-top:4px">3 schools · Mangsir 2083 to Dec 10</div>
+        </div>
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:16px;text-align:center">
+          <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:#1E40AF">60</div>
+          <div style="font-size:12px;color:#1E40AF;font-weight:600;margin-top:4px">Classes held in the app</div>
+          <div style="font-size:11px;color:#64748B;margin-top:4px">Khagendra 40 · Adarsha Kanya 19 · Shramik Balbigyan 1</div>
+        </div>
+        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:16px;text-align:center">
+          <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:#92400E">Pending</div>
+          <div style="font-size:12px;color:#92400E;font-weight:600;margin-top:4px">Payable classes &amp; amount</div>
+          <div style="font-size:11px;color:#64748B;margin-top:4px">From the monthly payment sheet · NPR 500 per payable class</div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2 class="section-title">Classes so far — by school &amp; teacher</h2><div class="section-line"></div><span class="section-tag">Mangsir 2083 · month to date (Dec 10)</span></div>
+      <table class="growth-table">
+        <thead><tr><th>Teacher</th><th>Subject</th><th>Classes held (app)</th><th>Payable classes</th><th>Amount (NPR)</th><th>Payment status</th><th>Expected payment date</th></tr></thead>
+        <tbody>
+          <tr style="background:#EFF6FF"><td colspan="7"><strong>Khagendra New Life (Jorpati)</strong> · 40 classes in the app · payable pending</td></tr>
+          <tr>
+            <td><strong>Kiran Dhital</strong></td>
+            <td>Maths</td>
+            <td>37</td>
+            <td><span class="pill pill-gray">Pending</span></td>
+            <td>—</td>
+            <td><span class="pill pill-amber">⏳ Month running</span></td>
+            <td><span class="pill pill-gray">📅 TBD</span></td>
+          </tr>
+          <tr>
+            <td><strong>Urmila Aryal</strong></td>
+            <td>Social</td>
+            <td>2</td>
+            <td><span class="pill pill-gray">Pending</span></td>
+            <td>—</td>
+            <td><span class="pill pill-amber">⏳ Month running</span></td>
+            <td><span class="pill pill-gray">📅 TBD</span></td>
+          </tr>
+          <tr>
+            <td><strong>Binda Lamichhane</strong></td>
+            <td>Science</td>
+            <td>1</td>
+            <td><span class="pill pill-gray">Pending</span></td>
+            <td>—</td>
+            <td><span class="pill pill-amber">⏳ Month running</span></td>
+            <td><span class="pill pill-gray">📅 TBD</span></td>
+          </tr>
+          <tr style="background:#EFF6FF"><td colspan="7"><strong>Adarsha Kanya Niketan (Mangal Bazar)</strong> · 19 classes in the app · payable pending</td></tr>
+          <tr>
+            <td><strong>Sampurna Shakya</strong></td>
+            <td>Computer</td>
+            <td>18</td>
+            <td><span class="pill pill-gray">Pending</span></td>
+            <td>—</td>
+            <td><span class="pill pill-amber">⏳ Month running</span></td>
+            <td><span class="pill pill-gray">📅 TBD</span></td>
+          </tr>
+          <tr>
+            <td><strong>देवीप्रसाद खरेल</strong></td>
+            <td>Nepali</td>
+            <td>1</td>
+            <td><span class="pill pill-gray">Pending</span></td>
+            <td>—</td>
+            <td><span class="pill pill-amber">⏳ Month running</span></td>
+            <td><span class="pill pill-gray">📅 TBD</span></td>
+          </tr>
+          <tr style="background:#EFF6FF"><td colspan="7"><strong>Shramik Bal Bigyan (LMC)</strong> · 1 class in the app · payable pending</td></tr>
+          <tr>
+            <td><strong>Naresh Bohara</strong></td>
+            <td>Science</td>
+            <td>1</td>
+            <td><span class="pill pill-gray">Pending</span></td>
+            <td>—</td>
+            <td><span class="pill pill-amber">⏳ Month running</span></td>
+            <td><span class="pill pill-gray">📅 TBD</span></td>
+          </tr>
+          <tr style="background:rgba(37,99,235,0.05)">
+            <td colspan="2" style="color:var(--accent2);font-weight:700">TOTAL</td>
+            <td style="color:var(--accent2);font-weight:700">60</td>
+            <td style="color:var(--accent2);font-weight:700">Pending</td>
+            <td style="color:var(--accent2);font-weight:800;font-size:14px">—</td>
+            <td style="color:#92400E;font-size:11px;font-weight:700">Month running</td>
+            <td style="color:var(--accent2);font-weight:600;font-size:11px">TBD</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box info-blue">Source: Abhyas app exports of Dec 10, 2026. A class counts when it is a finished session of 5+ minutes (same rule as Home); test classes and deleted classes are left out. These are <strong>not payment figures</strong>: payable classes follow the Payable Class Criteria and come from the team's monthly sheet, and a teacher below 10 payable classes in the month is not yet eligible.</div>
+    </div>
+<!-- MANGSIR-END -->
+
+    <div id="pay-month-kartik" class="pay-month-panel" style="display:none">
       <div class="info-box info-amber"><strong>🔴 Status: Unpaid</strong> for all 10 teachers (Khagendra + Adarsha Kanya + Shree Sitapaila) · <strong>full month, Kartik 2083</strong> · expected payment date: <strong>TBD</strong>. Of 166 classes taught, <strong>141 are payable</strong> at NPR 500/class (payable classes as set by the team). Net payment amounts not filled in yet.</div>
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
@@ -933,27 +1031,31 @@ a.nav-item{color:inherit}
   <!-- ═══ SALES ═══ -->
   <div class="page" id="page-sales">
     <div class="section-head"><h2 class="section-title">Sales pipeline</h2><div class="section-line"></div></div>
-    <div class="freshness">All sales activity and status in one place · status as of Dec 3, 2026 · currently in <b>Q2</b> (Kartik–Poush) · merged from the Sales, Sales Tracker, SchEMS, ERDCN and old pipeline pages (originals in <a href="#archive">Archive</a>).</div>
+    <div class="freshness">All sales activity and status in one place · status as of Dec 10, 2026 · currently in <b>Q2</b> (Kartik–Poush) · merged from the Sales, Sales Tracker, SchEMS, ERDCN and old pipeline pages (originals in <a href="#archive">Archive</a>).</div>
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Q2 signed</div><div class="kpi-val">2 / 8</div><div class="kpi-sub">Godawari · Dakshinkali · target 6 + 2 carried from Q1</div><div class="meter"><span style="width:25%"></span></div></div>
-      <div class="kpi"><div class="kpi-label">FY 2083–84 signed</div><div class="kpi-val">3 / 20</div><div class="kpi-sub">Nagarjun (Q1) · Godawari · Dakshinkali (Q2)</div><div class="meter"><span style="width:15%"></span></div></div>
-      <div class="kpi"><div class="kpi-label">Live / signed</div><div class="kpi-val">7</div><div class="kpi-sub">Gokarneshwor · LMC · Nagarjun · Godawari · Dakshinkali · HRDC · SchEMS</div></div>
+      <div class="kpi"><div class="kpi-label">Q2 signed</div><div class="kpi-val">0 / 8</div><div class="kpi-sub">none signed yet · 4 in final stage · target 6 + 2 carried from Q1</div><div class="meter"><span style="width:0%"></span></div></div>
+      <div class="kpi"><div class="kpi-label">FY 2083–84 signed</div><div class="kpi-val">1 / 20</div><div class="kpi-sub">Nagarjun (Q1)</div><div class="meter"><span style="width:5%"></span></div></div>
+      <div class="kpi"><div class="kpi-label">Live / signed</div><div class="kpi-val">5</div><div class="kpi-sub">Gokarneshwor · LMC · Nagarjun · HRDC · SchEMS</div></div>
       <div class="kpi"><div class="kpi-label">Verbal agreement (free)</div><div class="kpi-val">3</div><div class="kpi-sub">Budi Ganga · Badimalika · Mithila Bihari · no contract, not counted as signed</div></div>
-      <div class="kpi"><div class="kpi-label">In follow-up</div><div class="kpi-val">14</div><div class="kpi-sub">Meetings and follow-ups in progress</div></div>
+      <div class="kpi"><div class="kpi-label">Final stage · to be signed</div><div class="kpi-val">4</div><div class="kpi-sub">Godawari · Dakshinkali · Mahankal · Madhyapur Thimi · 12 more in follow-up</div></div>
     </div>
 
     <div class="panel">
       <h3>Pipeline by stage</h3>
       <div class="hint">Every municipality, institute and partner engaged, each listed once. Scroll sideways on small screens.</div>
       <div class="board">
-        <div class="col"><h4>Live / signed <span>7</span></h4>
-          <div class="card"><b>Godawari</b><div class="meta">Municipality · signed in Q2 ✨ · Raju Sir / Pranuj</div><div class="next">Plan launch · adoption hinged on 4 product features (see Product)</div></div>
-          <div class="card"><b>Dakshinkali</b><div class="meta">Municipality · Kathmandu · signed in Q2 ✨</div><div class="next">Plan school onboarding and launch</div></div>
+        <div class="col"><h4>Live / signed <span>5</span></h4>
           <div class="card"><b>Nagarjun</b><div class="meta">Municipality · paid · signed Oct 5 (Q1) · Suraj D.</div><div class="next">Collect pending payment · first classes at Shree Sita Balbikas + Halchowk</div></div>
           <div class="card"><b>Lalitpur Metropolitan City (LMC)</b><div class="meta">Municipality · signed Jun 24 · 4 schools · Raju Sir</div><div class="next">Adarsha Saula teacher adoption</div></div>
           <div class="card"><b>Gokarneshwor</b><div class="meta">Municipality · live · Suraj D.</div><div class="next">Chamunda re-onboarding</div></div>
           <div class="card"><b>HRDC</b><div class="meta">Institute · free · with Khagendra · Abi</div><div class="next">Support delivery</div></div>
           <div class="card"><b>SchEMS</b><div class="meta">Institute · MOU signed Nov 2 · partnership, not a direct sale · Abi</div><div class="next">Implementation from Mangshir 2 · confirm terms and point of contact</div></div>
+        </div>
+        <div class="col"><h4>Final stage · to be signed <span>4</span></h4>
+          <div class="card"><b>Godawari</b><div class="meta">Municipality · Lalitpur · to be signed (Q2) · Raju Sir / Pranuj</div><div class="next">Sign agreement · plan launch · adoption hinged on 4 product features (see Product)</div></div>
+          <div class="card"><b>Dakshinkali</b><div class="meta">Municipality · Kathmandu · to be signed (Q2)</div><div class="next">Sign agreement · plan school onboarding and launch</div></div>
+          <div class="card"><b>Mahankal Gaupalika</b><div class="meta">Municipality · via LMC · NPR 1 lakh proposal · final stage Dec 10 ✨ · Suraj D.</div><div class="next">Close and sign agreement</div></div>
+          <div class="card"><b>Madhyapur Thimi</b><div class="meta">Municipality · Bhaktapur · final stage Dec 10 ✨ · Suraj D.</div><div class="next">Close and sign agreement</div></div>
         </div>
         <div class="col"><h4>Verbal agreement · free <span>3</span></h4>
           <div class="card"><b>Budi Ganga (Bajura)</b><div class="meta">Municipality · verbal agreement Dec 3 · free, no contract · Suraj D.</div><div class="next">Running free · Sharada Ma Vi receiver onboarding</div></div>
@@ -964,17 +1066,14 @@ a.nav-item{color:inherit}
           <div class="card"><b>Saga Hospital</b><div class="meta">Institute · 6–7 students · Suraj D.</div><div class="next">Start receiving · confirm streamer</div></div>
           <div class="card"><b>Nilkantha Ma Vi (Nuwakot)</b><div class="meta">School · receiver</div><div class="next">Onboarding in progress</div></div>
         </div>
-        <div class="col"><h4>Meeting / follow-up <span>14</span></h4>
+        <div class="col"><h4>Meeting / follow-up <span>12</span></h4>
           <div class="card"><b>Mahalaxmi</b><div class="meta">Municipality · Lalitpur · Suraj D. / Tika Mam</div><div class="next">Meeting / follow-up (also linked to ERDCN)</div></div>
-          <div class="card"><b>Mahankal Gaupalika</b><div class="meta">Municipality · via LMC · NPR 1 lakh proposal · Suraj D.</div><div class="next">Meeting / follow-up</div></div>
           <div class="card"><b>Swami Kartik Gaupalika (Bajura)</b><div class="meta">Municipality · free receiver · Suraj D.</div><div class="next">Meeting / follow-up · streamer and receiving schools TBD</div></div>
           <div class="card"><b>Konjyosom Rural Municipality</b><div class="meta">Municipality · Lalitpur</div><div class="next">Meeting / follow-up</div></div>
           <div class="card"><b>Kakani Rural Municipality</b><div class="meta">Municipality · Nuwakot · new ✨</div><div class="next">Follow up</div></div>
-          <div class="card"><b>Madhyapur Thimi</b><div class="meta">Municipality · Bhaktapur</div><div class="next">Follow up</div></div>
           <div class="card"><b>Tarakeshwar</b><div class="meta">Municipality · Kathmandu</div><div class="next">Follow up</div></div>
           <div class="card"><b>Chandragiri</b><div class="meta">Municipality · Kathmandu</div><div class="next">Follow up</div></div>
           <div class="card"><b>Tokha</b><div class="meta">Municipality · Kathmandu</div><div class="next">Follow up</div></div>
-          <div class="card"><b>Kirtipur</b><div class="meta">Municipality · Kathmandu</div><div class="next">Follow up</div></div>
           <div class="card"><b>Mukhiyapatti Musaharniya</b><div class="meta">Municipality · Dhanusha · Terai first batch</div><div class="next">Follow up</div></div>
           <div class="card"><b>Budhanilkantha</b><div class="meta">Municipality · via Sajin Sir</div><div class="next">Keep following up · no progress since Aug 3</div></div>
           <div class="card"><b>Bagmati Municipality</b><div class="meta">Municipality · free, no MOU · Suraj D.</div><div class="next">Push free-deployment stage</div></div>
@@ -986,10 +1085,11 @@ a.nav-item{color:inherit}
           <div class="card"><b>Bageshwori Ma Vi (Lamjung)</b><div class="meta">School · prospect receiver · Raghav Sir / Suraj D.</div><div class="next">Confirm onboarding as receiver</div></div>
           <div class="card"><b>Haku Ma Vi (Rasuwa)</b><div class="meta">School · prospect receiver · Suraj D.</div><div class="next">Confirm onboarding as receiver</div></div>
         </div>
-        <div class="col"><h4>Parked / dropped <span>4</span></h4>
+        <div class="col"><h4>Parked / dropped <span>5</span></h4>
           <div class="card"><b>Tribhuvan Trishuli Ma Vi (Nuwakot)</b><div class="meta">School · receiver · parked</div><div class="next">Was blocked on NTC internet connection</div></div>
           <div class="card"><b>ERDCN (Bhim Sir)</b><div class="meta">Referral partner · stalled since Jun 8–12 · Abi / Bimochan</div><div class="next">Objected to 10% commission · revise terms and re-engage (affects Mahalaxmi)</div></div>
           <div class="card"><b>Mahendra Bhrikuti</b><div class="meta">School · LMC · on hold</div><div class="next">Waiting for LMC letter (data, privacy, copyright)</div></div>
+          <div class="card"><b>Kirtipur</b><div class="meta">Municipality · Kathmandu · rejected Dec 10</div><div class="next">Dropped · municipality declined</div></div>
           <div class="card"><b>Jugal</b><div class="meta">Municipality · dropped</div><div class="next">No budget · re-approach next FY</div></div>
         </div>
       </div>
@@ -1000,6 +1100,7 @@ a.nav-item{color:inherit}
     <table class="growth-table">
       <thead><tr><th>Date</th><th>Activity</th><th>Owner</th></tr></thead>
       <tbody>
+        <tr><td>Dec 10 (Thu)</td><td><strong>Correction: Godawari and Dakshinkali not yet signed</strong> — moved to final stage, to be signed (Q2 now 0 / 8, FY 1 / 20; see Nov 27) · <strong>Mahankal and Madhyapur Thimi moved to final stage</strong> (to be signed) · <strong>Kirtipur rejected</strong> by the municipality, dropped from pipeline</td><td>Suraj D.</td></tr>
         <tr><td>Dec 3 (Thu)</td><td>Budi Ganga · Badimalika · Mithila Bihari — <strong>won't sign an agreement</strong>; agreed verbally to use Abhyas for free · not counted toward Q2 / FY signed targets</td><td>Suraj D.</td></tr>
         <tr><td>Nov 27 (Fri)</td><td>Q2 status update — <strong>Godawari and Dakshinkali signed</strong> (Q2 2 / 8; target 6 + 2 carried from Q1) · agreement due: Budi Ganga, Badimalika, Mithila Bihari · follow-up: Mahalaxmi, Mahankal, Swami Kartik, Konjyosom RM, Kakani RM (new), Madhyapur Thimi, Tarakeshwar, Chandragiri, Tokha, Kirtipur, Mukhiyapatti Musaharniya · Trishuli Ma Vi parked</td><td>Suraj D.</td></tr>
         <tr><td>Nov 2 (Mon)</td><td>SchEMS — <strong>MOU signed</strong> (partnership, not a direct sale) · implementation starts Mangshir 2 · previously dropped/on hold</td><td>Abi</td></tr>
@@ -1078,10 +1179,10 @@ a.nav-item{color:inherit}
         </tr>
         <tr>
           <td><strong>Q2 · Kartik–Poush</strong><br><span style="font-size:11px;color:#64748B">Oct 2026–Jan 2027</span></td>
-          <td><span class="pill pill-blue">8 to sign</span><br><span style="font-size:11px;color:#64748B">6 + 2 carried from Q1 · 2 signed so far</span></td>
+          <td><span class="pill pill-blue">8 to sign</span><br><span style="font-size:11px;color:#64748B">6 + 2 carried from Q1 · 0 signed so far</span></td>
           <td>9</td>
           <td><span class="pill pill-gray">TBD</span></td>
-          <td style="font-size:12px">Godawari ✓ · Dakshinkali ✓ · Budi Ganga, Badimalika, Mithila Bihari: verbal, free, not counted</td>
+          <td style="font-size:12px">Final stage: Godawari · Dakshinkali · Mahankal · Madhyapur Thimi · Budi Ganga, Badimalika, Mithila Bihari: verbal, free, not counted</td>
         </tr>
         <tr>
           <td><strong>Q3 · Magh–Chaitra</strong><br><span style="font-size:11px;color:#64748B">Jan–Apr 2027</span></td>
@@ -1842,7 +1943,7 @@ a.nav-item{color:inherit}
   <!-- ═══ PRODUCT ROADMAP ═══ -->
   <div class="page" id="page-product">
     <div class="section-head"><h2 class="section-title">Product roadmap</h2><div class="section-line"></div></div>
-    <div class="freshness">Status as of Dec 3, 2026 (final Abhyas product roadmap). Owner: Suman · team: Ajay, Rahul, Pranuj, Shreya, Dhakal, Suraj.</div>
+    <div class="freshness">Status as of Dec 10, 2026 (final Abhyas product roadmap). Owner: Suman · team: Ajay, Rahul, Pranuj, Shreya, Dhakal, Suraj.</div>
     <div class="info-box info-amber"><strong>In one line:</strong> one Abhyas platform with two modalities: <strong>public</strong> (government schools through municipalities) and <strong>private</strong> (paying institutions such as SchEMS, Khwopa and universities). They meet in a shared public catalog, where anything marked public is open to every Abhyas user. Lean approach: pilot with SchEMS and Khwopa, then expand to IOE, KU, KUSOM, TU and others. Priority 1 targets the end of December 2026.</div>
 
     <div class="roadmap">
@@ -1851,10 +1952,10 @@ a.nav-item{color:inherit}
         <div class="rm-item done"><b>V2 platform revamp</b><p>New version of the whole platform: municipality, school, teacher and student panels, classes, notifications. Released Sep 23.</p><div class="meta">99% · 1 item on hold · Suman</div></div>
       </div>
       <div class="rm-col"><h4>🔨 Now · Priority 1</h4>
-        <div class="rm-item"><b>Public–private modality</b><p>Institution accounts created by Abhyas, a locality tag, and municipalities see only private institutions' names and count. Classes can be public, private or invite-only, with modules switched on per plan.</p><div class="meta">Target end of Dec 2026</div></div>
-        <div class="rm-item"><b>Private entity dashboard</b><p>Teacher onboarding, a student approval queue, CSV bulk import, and assigning students to classes and teachers to subjects.</p><div class="meta">Target end of Dec 2026</div></div>
-        <div class="rm-item"><b>Class and subject management</b><p>Private: programmes, semesters, classes or sections, and subjects. Public: several classrooms per grade (8A, 8B, 8C) with a class teacher each.</p><div class="meta">Target end of Dec 2026</div></div>
-        <div class="rm-item"><b>Teacher profile</b><p>Public (listed across Abhyas) or private (visible only inside the institution). The institution sets the default.</p><div class="meta">Target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Public–private modality</b><p>Institution accounts created by Abhyas, a locality tag, and municipalities see only private institutions' names and count. Classes can be public, private or invite-only, with modules switched on per plan.</p><div class="meta"><span class="pill pill-blue">🔨 In progress</span> · target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Private entity dashboard</b><p>Teacher onboarding, a student approval queue, CSV bulk import, and assigning students to classes and teachers to subjects.</p><div class="meta"><span class="pill pill-blue">🔨 In progress</span> · target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Class and subject management</b><p>Private: programmes, semesters, classes or sections, and subjects. Public: several classrooms per grade (8A, 8B, 8C) with a class teacher each.</p><div class="meta"><span class="pill pill-blue">🔨 In progress</span> · target end of Dec 2026</div></div>
+        <div class="rm-item"><b>Teacher profile</b><p>Public (listed across Abhyas) or private (visible only inside the institution). The institution sets the default.</p><div class="meta"><span class="pill pill-blue">🔨 In progress</span> · target end of Dec 2026</div></div>
         <div class="rm-item"><b>Course library</b><p>Course, subject and lesson structure, protected streaming, access rules, watched or not watched, and recordings published into courses.</p><div class="meta">Target end of Dec 2026</div></div>
         <div class="rm-item"><b>Student mobile app (React Native)</b><p>Sign up, join live classes, watch recordings and courses.</p><div class="meta">Target end of Dec 2026</div></div>
       </div>
@@ -1894,7 +1995,7 @@ a.nav-item{color:inherit}
           <tr><td>Smartboard app</td><td>Jul 15 – Aug 1, 2026</td><td><span class="pill pill-green">Live · fixed Nov 6</span></td></tr>
           <tr><td>R1 · V2 revamp</td><td>Aug 17 – Sep 23, 2026</td><td><span class="pill pill-green">Live</span></td></tr>
           <tr><td>R2 · Classroom, Homework, Live Tuition</td><td>was due Nov 20, 2026</td><td><span class="pill pill-gray">Rescoped Dec 3 into Priorities 1–3</span></td></tr>
-          <tr><td>Priority 1 · public–private modality, dashboards, course library, student app</td><td>to end of Dec 2026</td><td><span class="pill pill-blue">Planned</span></td></tr>
+          <tr><td>Priority 1 · public–private modality, dashboards, course library, student app</td><td>to end of Dec 2026</td><td><span class="pill pill-blue">In progress · 4 of 6 started</span></td></tr>
           <tr><td>Priority 2 · payments, paid tuition, smartboard, attendance</td><td>after Priority 1</td><td><span class="pill pill-gray">No date yet</span></td></tr>
           <tr><td>Priority 3 · homework, AI, public catalog</td><td>after Priority 2</td><td><span class="pill pill-gray">No date yet</span></td></tr>
         </table></div>
