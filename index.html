@@ -312,6 +312,7 @@ a.nav-item{color:inherit}
 .mini.clickable:hover{border-color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .mini.clickable:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mini.clickable.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mini .mini-week{font-size:11px;margin-top:2px}
 .mini .mini-more{font-size:11px;color:var(--text3);margin-top:2px}
 .plist{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .plist-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -2126,9 +2127,10 @@ route();
       '. These are raw app counts (every class created, every account); the scorecard above counts classes held (finished sessions of 5+ minutes).';
     var PL=D.platform.lists||{}, pgrid=document.getElementById('platform'), plist=document.getElementById('platform-list');
     var PS=20, cur=null, page=0, q='';
+    function wk(t){if(t.week==null)return '';return '<div class="mini-week">'+delta(t.week,'this week')+'</div>';}
     pgrid.innerHTML=D.platform.totals.map(function(t){
-      return PL[t.key]?'<div class="mini clickable" role="button" tabindex="0" aria-expanded="false" data-key="'+esc(t.key)+'"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div><div class="mini-more">View list</div></div>'
-        :'<div class="mini"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div></div>';
+      return PL[t.key]?'<div class="mini clickable" role="button" tabindex="0" aria-expanded="false" data-key="'+esc(t.key)+'"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div>'+wk(t)+'<div class="mini-more">View list</div></div>'
+        :'<div class="mini"><div class="kpi-label">'+esc(t.label)+'</div><div class="kpi-val">'+num(t.value)+'</div>'+wk(t)+'</div>';
     }).join('');
     function cell(v,c){if(v==null||v==='')return '—';return /^(Joined|Created|Account created|Last session)$/.test(c)&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fd(v,true):esc(v);}
     function drawList(){

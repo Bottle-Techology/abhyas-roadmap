@@ -132,6 +132,18 @@ def normalise(inp):
             "total_students": types.get("student", 0),
             "total_municipalities": types.get("municipality admin", 0),
         }
+        # account created dates per total, for "+N this week" on the platform totals
+        # (verified teachers: the export has no verification date, so their account date is used)
+        def jd(u):
+            d = u.get("joined_date", "").strip()[:10]
+            return dt.date.fromisoformat(d) if d else None
+        inp["user_count_dates"] = {
+            "total_teachers": [jd(u) for u in teachers],
+            "verified_teachers": [jd(u) for u in teachers
+                                  if u.get("teacher_verification", "").strip().lower() == "verified"],
+            "total_students": [jd(u) for u in inp["users"] if u["user_type"].strip().lower() == "student"],
+            "total_municipalities": [jd(u) for u in inp["users"] if u["user_type"].strip().lower() == "municipality admin"],
+        }
         # record lists behind the clickable platform totals (no emails, no student names)
         def tr(u):
             return [u.get("name", "").strip() or "Unnamed teacher", u.get("school", "").strip(),
@@ -542,8 +554,12 @@ def build(inp):
     # platform totals: counted from the app exports; platform-totals.json gives the labels and order
     pt = inp.get("platform")
     computed = dict(inp.get("user_counts") or {})
+    count_dates = dict(inp.get("user_count_dates") or {})
     if inp.get("app_schools") is not None:
         computed["total_schools"] = len(inp["app_schools"])
+        admin = inp.get("school_account_dates") or {}
+        count_dates["total_schools"] = [dt.date.fromisoformat(admin[n]) if admin.get(n) else None
+                                        for n in (s["school_name"].strip() for s in inp["app_schools"])]
         if "is_active" in (inp["app_schools"][0] if inp["app_schools"] else {}):
             computed["pending_schools"] = sum(1 for s in inp["app_schools"]
                                               if s["is_active"].strip().lower() not in ("true", "1", "yes"))
@@ -569,7 +585,11 @@ def build(inp):
                 warnings.append(f"platform-totals.json {key}={totals[key]} but {what}={n}")
         data["platform"] = {"as_of": pt.get("as_of", ""), "source": pt.get("source", ""),
                             "exports_as_of": pt.get("exports_as_of", ""), "from_exports": pt.get("from_exports", []),
-                            "totals": [{"key": k, "label": label, "value": v} for k, label, v in pt["totals"]],
+                            "week_start": week_start(last, wday).isoformat(),
+                            "totals": [{"key": k, "label": label, "value": v,
+                                        **({"week": sum(1 for d in count_dates[k] if d and d >= week_start(last, wday))}
+                                           if k in count_dates else {})}
+                                       for k, label, v in pt["totals"]],
                             "lists": {k: v for k, v in platform_lists(inp).items() if k in totals}}
     else:
         data["platform"] = None
